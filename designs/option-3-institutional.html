@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinComply — Option 3: Institutional</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:       #1A3560;
+      --navy-2:     #122549;
+      --navy-3:     #0D1B38;
+      --gold:       #9B7B2A;
+      --gold-light: #C4972E;
+      --gold-pale:  #F5ECD4;
+      --bg:         #FAFAF8;
+      --bg-2:       #F2F0EB;
+      --bg-3:       #ECEAE4;
+      --border:     #D9D5CC;
+      --border-2:   #C4BFB3;
+      --text:       #1A1A2E;
+      --text-2:     #4A4A6A;
+      --text-3:     #8A8AA0;
+      --red:        #C0392B;
+      --amber:      #B7770D;
+      --green:      #1A6B3A;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ─── TOP BAR ─── */
+    .top-bar {
+      background: var(--navy-3);
+      padding: 8px 32px;
+      display: flex; justify-content: center;
+      font-size: 12px; color: rgba(255,255,255,0.5);
+      letter-spacing: 0.03em;
+      gap: 32px;
+    }
+    .top-bar span { display: flex; align-items: center; gap: 6px; }
+    .top-bar-dot { width: 5px; height: 5px; border-radius: 50%; background: #4ADE80; }
+
+    /* ─── NAV ─── */
+    nav {
+      background: var(--navy);
+      position: sticky; top: 0; z-index: 100;
+    }
+
+    .nav-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 40px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      gap: 0;
+    }
+
+    .nav-logo {
+      display: flex; align-items: center; gap: 16px;
+      padding-right: 40px;
+      border-right: 1px solid rgba(255,255,255,0.12);
+      margin-right: 40px;
+    }
+
+    .logo-crest {
+      display: flex; flex-direction: column; align-items: center; gap: 1px;
+    }
+
+    .crest-top {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px; font-weight: 700;
+      color: var(--gold-light);
+      letter-spacing: 0.04em;
+    }
+
+    .crest-line {
+      width: 40px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+    }
+
+    .logo-text {
+      display: flex; flex-direction: column;
+    }
+
+    .logo-name {
+      font-size: 15px; font-weight: 600; color: #ffffff;
+      letter-spacing: 0.06em; text-transform: uppercase;
+    }
+
+    .logo-sub {
+      font-size: 10px; color: rgba(255,255,255,0.4);
+      letter-spacing: 0.1em; text-transform: uppercase;
+    }
+
+    .nav-links { display: flex; flex: 1; gap: 0; }
+
+    .nav-link {
+      padding: 0 20px; height: 64px;
+      display: flex; align-items: center;
+      font-size: 13px; color: rgba(255,255,255,0.6);
+      letter-spacing: 0.04em;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .nav-link:hover { color: rgba(255,255,255,0.9); border-color: var(--gold-light); }
+
+    .nav-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+
+    .nav-btn-outline {
+      border: 1px solid rgba(255,255,255,0.25);
+      color: rgba(255,255,255,0.7);
+      padding: 8px 20px; font-size: 13px;
+      font-family: inherit; cursor: pointer;
+      background: transparent; letter-spacing: 0.04em;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .nav-btn-outline:hover { border-color: var(--gold-light); color: var(--gold-light); }
+
+    .nav-btn-gold {
+      background: var(--gold);
+      color: white;
+      padding: 8px 20px; font-size: 13px;
+      font-family: inherit; cursor: pointer;
+      border: none; font-weight: 500; letter-spacing: 0.04em;
+      transition: background 0.15s;
+    }
+    .nav-btn-gold:hover { background: var(--gold-light); }
+
+    /* ─── HERO ─── */
+    .hero {
+      background: var(--navy);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle texture */
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.015'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* Gold rule at bottom */
+    .hero::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--navy), var(--gold-light), var(--navy));
+    }
+
+    .hero-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 80px 40px 80px;
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 80px;
+      align-items: center;
+      position: relative;
+    }
+
+    .hero-kicker {
+      display: inline-flex; align-items: center; gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .kicker-rule {
+      width: 32px; height: 1px; background: var(--gold-light);
+    }
+
+    .kicker-text {
+      font-size: 11px; color: var(--gold-light);
+      letter-spacing: 0.14em; text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(36px, 4vw, 56px);
+      font-weight: 600;
+      line-height: 1.15;
+      color: #ffffff;
+      margin-bottom: 24px;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--gold-light);
+    }
+
+    .hero-desc {
+      font-size: 16px;
+      color: rgba(255,255,255,0.6);
+      line-height: 1.75;
+      max-width: 520px;
+      margin-bottom: 40px;
+      font-weight: 300;
+    }
+
+    .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .btn-gold {
+      background: var(--gold);
+      color: white;
+      border: none;
+      padding: 13px 28px;
+      font-family: inherit; font-size: 14px; font-weight: 500;
+      cursor: pointer; letter-spacing: 0.04em;
+      transition: background 0.15s;
+    }
+    .btn-gold:hover { background: var(--gold-light); }
+
+    .btn-ghost {
+      background: transparent;
+      color: rgba(255,255,255,0.6);
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 13px 28px;
+      font-family: inherit; font-size: 14px;
+      cursor: pointer; letter-spacing: 0.04em;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .btn-ghost:hover { border-color: rgba(255,255,255,0.4); color: rgba(255,255,255,0.9); }
+
+    /* Hero side: compliance summary table */
+    .compliance-table-wrap {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .ct-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .ct-title {
+      font-size: 11px; color: rgba(255,255,255,0.4);
+      text-transform: uppercase; letter-spacing: 0.1em;
+    }
+
+    .ct-date { font-size: 11px; color: rgba(255,255,255,0.3); font-family: 'JetBrains Mono', monospace; }
+
+    .ct-body { padding: 0; }
+
+    .ct-row {
+      display: grid;
+      grid-template-columns: 110px 1fr 80px 70px;
+      padding: 12px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-size: 12px;
+      align-items: center;
+      gap: 12px;
+    }
+    .ct-row:last-child { border-bottom: none; }
+    .ct-row.header {
+      color: rgba(255,255,255,0.35);
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding-top: 10px; padding-bottom: 10px;
+    }
+
+    .ct-rule { font-family: 'JetBrains Mono', monospace; color: var(--gold-light); font-size: 11px; }
+    .ct-exc  { color: rgba(255,255,255,0.7); }
+    .ct-cnt  { font-family: 'JetBrains Mono', monospace; color: rgba(255,255,255,0.5); text-align: right; }
+
+    .ct-status {
+      text-align: right; font-size: 10px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .s-crit { color: #FCA5A5; }
+    .s-high { color: #FCD34D; }
+    .s-ok   { color: #6EE7B7; }
+
+    .ct-footer {
+      padding: 12px 20px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .ct-rate { font-size: 11px; color: rgba(255,255,255,0.35); }
+    .ct-rate-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px; color: #6EE7B7;
+      font-weight: 500;
+    }
+
+    /* ─── KPI STRIP ─── */
+    .kpi-strip {
+      background: var(--bg-2);
+      border-top: 1px solid var(--border);
+      border-bottom: 3px solid var(--border);
+    }
+
+    .kpi-inner {
+      max-width: 1280px; margin: 0 auto; padding: 0 40px;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+    }
+
+    .kpi-item {
+      padding: 28px 24px;
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+    }
+    .kpi-item:last-child { border-right: none; }
+
+    .kpi-val {
+      font-family: 'Playfair Display', serif;
+      font-size: 36px; font-weight: 700;
+      color: var(--navy); line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .kpi-label { font-size: 13px; color: var(--text-2); font-weight: 500; }
+    .kpi-note { font-size: 11px; color: var(--text-3); margin-top: 4px; }
+
+    .kpi-bar {
+      height: 2px; background: var(--border);
+      margin-top: 12px; position: relative;
+      overflow: hidden;
+    }
+    .kpi-bar-fill {
+      position: absolute; left: 0; top: 0; bottom: 0;
+      background: var(--gold);
+    }
+
+    /* ─── PROCESS ─── */
+    .process-section {
+      max-width: 1280px; margin: 0 auto;
+      padding: 80px 40px;
+    }
+
+    .section-header {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 60px; margin-bottom: 60px;
+    }
+
+    .sh-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(28px, 3vw, 40px); font-weight: 600;
+      color: var(--navy); line-height: 1.2;
+    }
+
+    .sh-title em { font-style: italic; color: var(--gold); }
+
+    .sh-body { color: var(--text-2); font-size: 15px; line-height: 1.75; padding-top: 8px; }
+
+    /* Numbered process list */
+    .process-list {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 0;
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--gold);
+    }
+
+    .proc-item {
+      padding: 28px 24px;
+      border-right: 1px solid var(--border);
+      position: relative;
+    }
+    .proc-item:last-child { border-right: none; }
+
+    .proc-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 42px; font-weight: 700;
+      color: var(--gold-pale); line-height: 1;
+      margin-bottom: 16px;
+    }
+
+    .proc-title { font-size: 14px; font-weight: 600; color: var(--navy); margin-bottom: 4px; }
+    .proc-model { font-size: 11px; color: var(--gold); margin-bottom: 12px; font-weight: 500; }
+    .proc-desc { font-size: 12px; color: var(--text-2); line-height: 1.6; }
+
+    /* Connector arrow */
+    .proc-arrow {
+      position: absolute; top: 50%; right: -10px;
+      transform: translateY(-50%);
+      width: 19px; height: 19px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; color: var(--gold);
+      z-index: 1;
+    }
+
+    .proc-gate {
+      background: #F0F5FF;
+      border-left: 2px solid var(--navy);
+    }
+
+    /* ─── FEATURES ─── */
+    .features-section {
+      background: var(--bg-2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 80px 40px;
+    }
+
+    .features-inner { max-width: 1280px; margin: 0 auto; }
+
+    .features-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
+      margin-top: 48px;
+      border: 1px solid var(--border);
+    }
+
+    .feat-item {
+      padding: 32px 28px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .feat-item:nth-child(3n) { border-right: none; }
+    .feat-item:nth-last-child(-n+3) { border-bottom: none; }
+
+    .feat-num {
+      font-size: 10px; color: var(--gold);
+      letter-spacing: 0.12em; text-transform: uppercase;
+      font-weight: 500; margin-bottom: 16px;
+    }
+
+    .feat-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 17px; font-weight: 600; color: var(--navy);
+      margin-bottom: 10px; line-height: 1.3;
+    }
+
+    .feat-desc { font-size: 13px; color: var(--text-2); line-height: 1.7; }
+
+    .feat-rule {
+      display: inline-block; margin-top: 16px;
+      font-size: 11px; color: var(--navy);
+      background: var(--gold-pale);
+      padding: 2px 10px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ─── RULES TABLE ─── */
+    .rules-section {
+      max-width: 1280px; margin: 0 auto;
+      padding: 80px 40px;
+    }
+
+    .rules-table {
+      width: 100%; border-collapse: collapse;
+      margin-top: 40px;
+      border: 1px solid var(--border);
+    }
+
+    .rules-table th {
+      background: var(--navy);
+      color: rgba(255,255,255,0.7);
+      font-size: 11px; text-transform: uppercase;
+      letter-spacing: 0.08em; font-weight: 500;
+      padding: 12px 20px; text-align: left;
+      border: none;
+    }
+
+    .rules-table th:first-child { border-left: 3px solid var(--gold); }
+
+    .rules-table td {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px; color: var(--text-2);
+      vertical-align: top;
+    }
+
+    .rules-table tr:last-child td { border-bottom: none; }
+
+    .rules-table td:first-child {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px; color: var(--navy); font-weight: 500;
+    }
+
+    .rules-table td:last-child {
+      color: var(--text-3); font-size: 12px;
+    }
+
+    .scope-badge {
+      display: inline-block;
+      font-size: 10px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 2px 8px;
+    }
+    .scope-mvp { background: var(--gold-pale); color: var(--gold); }
+    .scope-v2  { background: var(--bg-3); color: var(--text-3); }
+
+    /* ─── CTA ─── */
+    .cta-section {
+      background: var(--navy-3);
+      padding: 80px 40px;
+      position: relative; overflow: hidden;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--navy-3), var(--gold-light), var(--navy-3));
+    }
+
+    .cta-inner {
+      max-width: 1280px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr auto;
+      align-items: center; gap: 48px;
+    }
+
+    .cta-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(26px, 3vw, 38px); font-weight: 600;
+      color: #ffffff; line-height: 1.25;
+      margin-bottom: 12px;
+    }
+    .cta-title em { font-style: italic; color: var(--gold-light); }
+
+    .cta-sub { font-size: 14px; color: rgba(255,255,255,0.45); max-width: 560px; line-height: 1.7; }
+
+    .cta-actions { display: flex; flex-direction: column; gap: 10px; min-width: 200px; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--navy-3);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 28px 40px;
+    }
+    .footer-inner {
+      max-width: 1280px; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .footer-left { font-size: 12px; color: rgba(255,255,255,0.3); }
+    .footer-links { display: flex; gap: 32px; }
+    .footer-links a { font-size: 12px; color: rgba(255,255,255,0.35); transition: color 0.15s; }
+    .footer-links a:hover { color: var(--gold-light); }
+  </style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <span><span class="top-bar-dot"></span> DSE active · 847,293 events processed today</span>
+  <span>CAT Error Rate: 0.87% &nbsp;|&nbsp; Target ≤1%</span>
+  <span>FINRA Rule 6893(c) Threshold: 5%</span>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <div class="logo-crest">
+        <div class="crest-top">FC</div>
+        <div class="crest-line"></div>
+      </div>
+      <div class="logo-text">
+        <div class="logo-name">FinComply</div>
+        <div class="logo-sub">CAT Compliance System</div>
+      </div>
+    </div>
+
+    <div class="nav-links">
+      <a class="nav-link" href="#">Solution</a>
+      <a class="nav-link" href="#">Architecture</a>
+      <a class="nav-link" href="#">Coverage</a>
+      <a class="nav-link" href="#">Documentation</a>
+    </div>
+
+    <div class="nav-right">
+      <button class="nav-btn-outline">Read PRD</button>
+      <button class="nav-btn-gold">Request Deployment</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-kicker">
+        <div class="kicker-rule"></div>
+        <div class="kicker-text">FINRA Rule 6800 Series · CAT NMS Plan · SEC Rule 613</div>
+      </div>
+      <h1 class="hero-title">
+        The <em>institutional standard</em><br>
+        for CAT exception<br>
+        remediation.
+      </h1>
+      <p class="hero-desc">
+        FinComply is a deterministic-first AI agent that closes the reconcile-classify-correct loop
+        on CAT post-submission exceptions. Designed to meet Rule 3110 supervisory obligations
+        and FINRA Rule 6893(c) error-rate requirements at institutional volume.
+      </p>
+      <div class="hero-ctas">
+        <button class="btn-gold">Request Deployment →</button>
+        <button class="btn-ghost">View Architecture</button>
+      </div>
+    </div>
+
+    <!-- Compliance summary table -->
+    <div class="compliance-table-wrap">
+      <div class="ct-header">
+        <span class="ct-title">Exception Summary — Today</span>
+        <span class="ct-date">2026-04-20</span>
+      </div>
+      <div class="ct-body">
+        <div class="ct-row header">
+          <div>Rule</div><div>Exception</div><div>Count</div><div>Status</div>
+        </div>
+        <div class="ct-row">
+          <div class="ct-rule">6830(a)</div>
+          <div class="ct-exc">TIF code mismatch</div>
+          <div class="ct-cnt">2</div>
+          <div class="ct-status s-crit">CRITICAL</div>
+        </div>
+        <div class="ct-row">
+          <div class="ct-rule">6830</div>
+          <div class="ct-exc">Leaves qty on cancel</div>
+          <div class="ct-cnt">1</div>
+          <div class="ct-status s-crit">CRITICAL</div>
+        </div>
+        <div class="ct-row">
+          <div class="ct-rule">6622</div>
+          <div class="ct-exc">OTC deadline miss</div>
+          <div class="ct-cnt">1</div>
+          <div class="ct-status s-high">HIGH</div>
+        </div>
+        <div class="ct-row">
+          <div class="ct-rule">6830(a)</div>
+          <div class="ct-exc">Late T+1 reporting</div>
+          <div class="ct-cnt">1</div>
+          <div class="ct-status s-high">HIGH</div>
+        </div>
+        <div class="ct-row">
+          <div class="ct-rule">4590</div>
+          <div class="ct-exc">Clock drift &gt;50ms</div>
+          <div class="ct-cnt">0</div>
+          <div class="ct-status s-ok">CLEAR</div>
+        </div>
+      </div>
+      <div class="ct-footer">
+        <div class="ct-rate">Today's error rate</div>
+        <div class="ct-rate-val">0.87%</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- KPI STRIP -->
+<div class="kpi-strip">
+  <div class="kpi-inner">
+    <div class="kpi-item">
+      <div class="kpi-val">&lt;60s</div>
+      <div class="kpi-label">Triage p95 latency</div>
+      <div class="kpi-note">Feedback file to correction queued</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:80%"></div></div>
+    </div>
+    <div class="kpi-item">
+      <div class="kpi-val">≤1%</div>
+      <div class="kpi-label">Target CAT error rate</div>
+      <div class="kpi-note">FINRA 6893(c) ceiling: 5%</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:20%"></div></div>
+    </div>
+    <div class="kpi-item">
+      <div class="kpi-val">20</div>
+      <div class="kpi-label">Exception classifiers</div>
+      <div class="kpi-note">DSE detection precision ≥ 99%</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:100%"></div></div>
+    </div>
+    <div class="kpi-item">
+      <div class="kpi-val">7yr</div>
+      <div class="kpi-label">Audit retention</div>
+      <div class="kpi-note">SEC Rule 17a-4 · Hash chain integrity</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:100%"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- PROCESS -->
+<section class="process-section">
+  <div class="section-header">
+    <div>
+      <h2 class="sh-title">A <em>disciplined</em> remediation<br>pipeline, by design.</h2>
+    </div>
+    <div class="sh-body">
+      FinComply applies a Planner → Executor → Evaluator agent architecture with a mandatory Human Gate.
+      No correction reaches a regulatory submission channel without explicit human authorization.
+      Every decision is WSP-evidenced and cryptographically signed.
+    </div>
+  </div>
+
+  <div class="process-list">
+    <div class="proc-item">
+      <div class="proc-arrow">›</div>
+      <div class="proc-num">01</div>
+      <div class="proc-title">Deterministic Scoring Engine</div>
+      <div class="proc-model">Rule-based · No LLM</div>
+      <div class="proc-desc">Schema validates CAT events, classifies exceptions by rule, computes all numeric values. Emits structured exception objects. Owns every number destined for a submission.</div>
+    </div>
+    <div class="proc-item">
+      <div class="proc-arrow">›</div>
+      <div class="proc-num">02</div>
+      <div class="proc-title">Planner Agent</div>
+      <div class="proc-model">Claude Opus 4.5</div>
+      <div class="proc-desc">Reads versioned playbook for exception class. Plans tool sequence. Cites applicable rule text from RAG corpus. Selects correction template.</div>
+    </div>
+    <div class="proc-item">
+      <div class="proc-arrow">›</div>
+      <div class="proc-num">03</div>
+      <div class="proc-title">Executor Agent</div>
+      <div class="proc-model">Claude Haiku 4.5</div>
+      <div class="proc-desc">Executes plan via SQL on trade warehouse, CAT Portal API, MPID registry, security master, NIST clock sync, and rulebook RAG. Returns evidence bundle.</div>
+    </div>
+    <div class="proc-item">
+      <div class="proc-arrow">›</div>
+      <div class="proc-num">04</div>
+      <div class="proc-title">Evaluator Agent</div>
+      <div class="proc-model">Claude Sonnet 4.5</div>
+      <div class="proc-desc">Cross-checks proposed correction against DSE values. Hard blocks any LLM-generated numeric. Confidence threshold ≥ 0.7. Loops back if below threshold (max 3 loops).</div>
+    </div>
+    <div class="proc-item proc-gate">
+      <div class="proc-num">05</div>
+      <div class="proc-title">Human Authorization Gate</div>
+      <div class="proc-model" style="color:var(--navy)">Always human · Rule 3110</div>
+      <div class="proc-desc">Analyst (playbook) or Supervisor (required for 7 exception classes) approves. Auto-generates WSP evidence record. Nothing auto-submits to CAT or OTC channels.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features-section">
+  <div class="features-inner">
+    <div class="section-header">
+      <h2 class="sh-title">Built on <em>regulatory</em><br>first principles.</h2>
+      <div class="sh-body">Each design decision in FinComply traces directly to a regulatory obligation. No feature exists without a rule citation behind it.</div>
+    </div>
+
+    <div class="features-grid">
+      <div class="feat-item">
+        <div class="feat-num">DSE / Numeric Integrity</div>
+        <div class="feat-title">Zero numeric hallucination by architecture</div>
+        <div class="feat-desc">The Deterministic Scoring Engine owns every number that enters a regulatory submission. The Evaluator enforces a hard block on any value the LLM proposes. This is not a guardrail — it is a structural constraint.</div>
+        <div class="feat-rule">Evaluator hard block</div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-num">WSP / Rule 3110</div>
+        <div class="feat-title">Immutable supervisory evidence, auto-generated</div>
+        <div class="feat-desc">Every human-gate decision produces a SHA-256 hash-chained WSP record containing reviewer ID, timestamp, disposition, agent trace hash, and DSE computation hash. JSON + PDF. 7-year retention.</div>
+        <div class="feat-rule">FINRA Rule 3110</div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-num">Memory / Agent Learning</div>
+        <div class="feat-title">Cross-session institutional memory</div>
+        <div class="feat-desc">sessions.md records each investigation. memory.md consolidates exception patterns, correction outcomes, and supervisor overrides. Agents read memory at startup to calibrate plans without retraining.</div>
+        <div class="feat-rule">sessions.md · memory.md</div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-num">Clock / Rule 4590</div>
+        <div class="feat-title">NIST-referenced hybrid clock synchronization</div>
+        <div class="feat-desc">Real-time outlier detection protects the ingestion pipeline from wildly inaccurate timestamps. T+1 batch analysis with NIST reference computes true device-level drift. FinComply owns the WSP clock-sync evidence record.</div>
+        <div class="feat-rule">FINRA 4590 · Notice 17-09</div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-num">RAG / Rulebook</div>
+        <div class="feat-title">Live rulebook with enforcement precedent</div>
+        <div class="feat-desc">FINRA, SEC, CAT NMS Plan, FINRA Notices, and AWC enforcement decisions (Instinet, Citadel, IMC) indexed as precedent. Weekly crawl. Manual Compliance Tech approval gate before any rule enters the production corpus.</div>
+        <div class="feat-rule">AWC decisions indexed</div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-num">Authorization / Tiered Gate</div>
+        <div class="feat-title">Rule-based supervisor sign-off tiers</div>
+        <div class="feat-desc">Seven exception classes require supervisor authorization (TIF mismatch, leaves quantity, clock drift, department type, representative order, price/quantity bounds, riskless principal). Thirteen are playbook-eligible. Configurable per firm.</div>
+        <div class="feat-rule">FINRA Rule 3110</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RULES TABLE -->
+<section class="rules-section">
+  <div class="section-header">
+    <h2 class="sh-title">Regulatory <em>coverage</em><br>at a glance.</h2>
+    <div class="sh-body">FinComply MVP covers the FINRA 6800 series, OTC equity reporting, and listed equity options. CAIS, Blue Sheets, and Large Trader Reporting are planned for v2.</div>
+  </div>
+
+  <table class="rules-table">
+    <thead>
+      <tr>
+        <th>Rule</th>
+        <th>Requirement</th>
+        <th>FinComply Coverage</th>
+        <th>Version</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>FINRA 6830</td>
+        <td>CAT order event reporting</td>
+        <td>17 of 20 exception classifiers</td>
+        <td><span class="scope-badge scope-mvp">MVP</span></td>
+      </tr>
+      <tr>
+        <td>FINRA 6893(c)</td>
+        <td>Maximum CAT error rate</td>
+        <td>Error rate calculator · 4.5% early-warning alert</td>
+        <td><span class="scope-badge scope-mvp">MVP</span></td>
+      </tr>
+      <tr>
+        <td>FINRA 4590</td>
+        <td>Clock synchronization ≤50ms</td>
+        <td>NIST API · Hybrid real-time + T+1 batch</td>
+        <td><span class="scope-badge scope-mvp">MVP</span></td>
+      </tr>
+      <tr>
+        <td>FINRA 6622 / 6380A/B</td>
+        <td>OTC equity trade reporting</td>
+        <td>Deadline miss classifiers · Routing to firm's system</td>
+        <td><span class="scope-badge scope-mvp">MVP</span></td>
+      </tr>
+      <tr>
+        <td>FINRA 3110</td>
+        <td>Written supervisory procedures</td>
+        <td>Auto-generated WSP evidence · Hash-chain integrity</td>
+        <td><span class="scope-badge scope-mvp">MVP</span></td>
+      </tr>
+      <tr>
+        <td>SEC Rule 613</td>
+        <td>CAT NMS Plan technical specs</td>
+        <td>DSE schema validator · CAT Technical Specifications</td>
+        <td><span class="scope-badge scope-mvp">MVP</span></td>
+      </tr>
+      <tr>
+        <td>SEC 15c3-5</td>
+        <td>Market access risk controls</td>
+        <td>Rule citation in exception #13 · Pre-trade monitoring v2</td>
+        <td><span class="scope-badge scope-mvp">MVP</span> <span class="scope-badge scope-v2">v2</span></td>
+      </tr>
+      <tr>
+        <td>SEC Rule 13h-1</td>
+        <td>Large Trader Reporting</td>
+        <td>Form 13H + LTID + EBS linkage</td>
+        <td><span class="scope-badge scope-v2">v2</span></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-inner">
+    <div>
+      <h2 class="cta-title">
+        Deploy FinComply at your firm.<br>
+        <em>On-prem or private cloud.</em>
+      </h2>
+      <p class="cta-sub">
+        Public reference architecture. US data residency enforced. LLM abstraction layer supports
+        any firm-approved model — Anthropic, Azure OpenAI, or on-prem open-source.
+        No confidential internal data. No vendor lock-in.
+      </p>
+    </div>
+    <div class="cta-actions">
+      <button class="btn-gold" style="text-align:center">Request Deployment →</button>
+      <button class="btn-ghost" style="text-align:center">Read the PRD</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-left">
+      FinComply · Public Reference Architecture · v1.0 · 2026 · Not legal or compliance advice
+    </div>
+    <div class="footer-links">
+      <a href="#">GitHub</a>
+      <a href="#">PRD</a>
+      <a href="#">Architecture</a>
+      <a href="#">License</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

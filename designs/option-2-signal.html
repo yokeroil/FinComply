@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinComply — Option 2: Signal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #07060F;
+      --bg-2:        #0D0C1A;
+      --bg-glass:    rgba(255,255,255,0.04);
+      --border:      rgba(255,255,255,0.08);
+      --border-2:    rgba(255,255,255,0.12);
+      --violet:      #7C6BFF;
+      --violet-dim:  #4A3FCC;
+      --violet-glow: rgba(124,107,255,0.25);
+      --teal:        #2DD4BF;
+      --rose:        #FB7185;
+      --amber:       #FBB040;
+      --text:        #EEECff;
+      --text-2:      #A09AB8;
+      --text-3:      #544F6E;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ─── NAV ─── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(7,6,15,0.8);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 32px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      gap: 40px;
+    }
+
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 16px; font-weight: 700;
+    }
+
+    .logo-mark {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--violet), var(--teal));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 800; color: white;
+    }
+
+    .nav-links { display: flex; gap: 6px; flex: 1; }
+
+    .nav-link {
+      padding: 6px 14px; border-radius: 6px;
+      font-size: 14px; color: var(--text-2);
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-link:hover { background: var(--bg-glass); color: var(--text); }
+
+    .nav-pill {
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(45,212,191,0.1);
+      border: 1px solid rgba(45,212,191,0.2);
+      border-radius: 999px;
+      padding: 4px 12px; font-size: 12px; color: var(--teal);
+      margin-left: auto;
+    }
+    .nav-pill-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); }
+
+    .btn-nav {
+      background: var(--violet);
+      color: white; border: none;
+      padding: 8px 20px; border-radius: 8px;
+      font-family: inherit; font-size: 14px; font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn-nav:hover { opacity: 0.85; }
+
+    /* ─── HERO ─── */
+    .hero-wrap {
+      position: relative;
+      overflow: hidden;
+      padding-bottom: 80px;
+    }
+
+    /* Animated gradient orbs */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+    }
+    .orb-1 {
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(124,107,255,0.18), transparent 70%);
+      top: -200px; left: -100px;
+    }
+    .orb-2 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(45,212,191,0.12), transparent 70%);
+      top: 50px; right: -150px;
+    }
+    .orb-3 {
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(251,176,64,0.08), transparent 70%);
+      bottom: -50px; left: 40%;
+    }
+
+    /* Grid lines */
+    .hero-wrap::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    .hero {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 96px 32px 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+      position: relative;
+    }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(124,107,255,0.12);
+      border: 1px solid rgba(124,107,255,0.3);
+      border-radius: 999px;
+      padding: 6px 14px; margin-bottom: 28px;
+      font-size: 12px; color: #BDB8FF;
+      font-weight: 500;
+    }
+
+    .hero-title {
+      font-size: clamp(36px, 4vw, 56px);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+      margin-bottom: 24px;
+    }
+
+    .hero-title .grad {
+      background: linear-gradient(135deg, var(--violet) 0%, var(--teal) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-desc {
+      font-size: 17px;
+      color: var(--text-2);
+      line-height: 1.7;
+      max-width: 460px;
+      margin-bottom: 40px;
+      font-weight: 400;
+    }
+
+    .hero-actions { display: flex; gap: 12px; align-items: center; }
+
+    .btn-primary {
+      background: var(--violet);
+      color: white; border: none;
+      padding: 14px 28px; border-radius: 10px;
+      font-family: inherit; font-size: 15px; font-weight: 600;
+      cursor: pointer; position: relative; overflow: hidden;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 0 24px var(--violet-glow);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 40px var(--violet-glow);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-2); border: none;
+      padding: 14px 20px; border-radius: 10px;
+      font-family: inherit; font-size: 15px; font-weight: 500;
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+    .btn-ghost:hover { color: var(--text); }
+
+    /* Dashboard card in hero */
+    .hero-card {
+      background: var(--bg-glass);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border-2);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 32px 64px rgba(0,0,0,0.5), 0 0 0 1px var(--border);
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .card-title { font-size: 13px; font-weight: 500; color: var(--text-2); }
+
+    .card-live {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 12px; color: var(--teal);
+    }
+    .live-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--teal);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.8)} }
+
+    .card-body { padding: 20px; }
+
+    /* Error rate gauge */
+    .gauge-row {
+      display: flex; align-items: flex-end; gap: 16px; margin-bottom: 24px;
+    }
+
+    .gauge-num {
+      font-size: 52px; font-weight: 800; line-height: 1;
+      color: var(--teal);
+      font-variant-numeric: tabular-nums;
+    }
+    .gauge-unit { font-size: 20px; color: var(--text-3); }
+
+    .gauge-meta { flex: 1; }
+    .gauge-label { font-size: 13px; color: var(--text-2); margin-bottom: 8px; }
+
+    .gauge-bar {
+      height: 6px; background: rgba(255,255,255,0.08);
+      border-radius: 3px; overflow: hidden; position: relative;
+      margin-bottom: 6px;
+    }
+    .gauge-fill {
+      position: absolute; left: 0; top: 0; bottom: 0;
+      border-radius: 3px;
+    }
+    .gauge-ticks {
+      display: flex; justify-content: space-between;
+      font-size: 10px; color: var(--text-3);
+    }
+
+    /* Pipeline mini */
+    .mini-pipeline {
+      display: flex; align-items: center; gap: 0;
+      border: 1px solid var(--border);
+      border-radius: 8px; overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .mini-stage {
+      flex: 1; padding: 10px 12px; text-align: center;
+      border-right: 1px solid var(--border);
+      position: relative;
+    }
+    .mini-stage:last-child { border-right: none; }
+
+    .ms-label { font-size: 10px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+    .ms-val { font-size: 13px; font-weight: 600; }
+    .ms-active { background: rgba(124,107,255,0.08); }
+
+    /* Exception list */
+    .exc-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .exc-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 14px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .exc-badge {
+      font-size: 11px; font-weight: 600;
+      padding: 2px 8px; border-radius: 4px;
+      font-family: 'Geist Mono', monospace;
+    }
+    .b-crit { background: rgba(251,113,133,0.15); color: var(--rose); }
+    .b-high { background: rgba(251,176,64,0.15); color: var(--amber); }
+    .b-ok   { background: rgba(45,212,191,0.15); color: var(--teal); }
+
+    .exc-rule { color: var(--text-3); font-size: 11px; font-family: 'Geist Mono', monospace; }
+    .exc-name { flex: 1; color: var(--text-2); }
+    .exc-status { font-size: 11px; }
+
+    /* ─── STATS ─── */
+    .stats-section {
+      max-width: 1200px; margin: 0 auto;
+      padding: 80px 32px 0;
+      position: relative;
+    }
+
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+    }
+
+    .stat-card {
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      position: relative; overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .stat-card:hover { border-color: var(--border-2); }
+    .stat-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--violet), transparent);
+      opacity: 0.5;
+    }
+
+    .sc-val { font-size: 36px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+    .sc-label { font-size: 13px; color: var(--text-2); margin-top: 6px; }
+    .sc-sub { font-size: 11px; color: var(--text-3); margin-top: 4px; }
+
+    /* ─── HOW IT WORKS ─── */
+    .how-section {
+      max-width: 1200px; margin: 0 auto;
+      padding: 96px 32px;
+    }
+
+    .section-eyebrow {
+      font-size: 12px; color: var(--violet); font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.12em;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: clamp(28px, 3vw, 40px); font-weight: 800;
+      letter-spacing: -0.02em; color: var(--text);
+      margin-bottom: 16px;
+    }
+
+    .section-sub {
+      font-size: 16px; color: var(--text-2);
+      max-width: 560px; margin-bottom: 56px;
+    }
+
+    /* Horizontal flow */
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+      position: relative;
+    }
+
+    .flow::before {
+      content: '';
+      position: absolute;
+      top: 40px; left: 10%; right: 10%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--violet-dim), var(--teal), transparent);
+      opacity: 0.5;
+    }
+
+    .flow-step {
+      display: flex; flex-direction: column; align-items: center;
+      text-align: center; padding: 0 12px;
+      position: relative;
+    }
+
+    .flow-icon {
+      width: 80px; height: 80px; border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; margin-bottom: 16px;
+      border: 1px solid var(--border);
+      background: var(--bg-glass);
+      backdrop-filter: blur(10px);
+      position: relative; z-index: 1;
+    }
+
+    .flow-step-num {
+      font-size: 11px; color: var(--text-3);
+      font-family: 'Geist Mono', monospace;
+      margin-bottom: 6px;
+    }
+
+    .flow-name { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+    .flow-model { font-size: 11px; color: var(--violet); margin-bottom: 8px; }
+    .flow-desc { font-size: 12px; color: var(--text-2); line-height: 1.5; }
+
+    .flow-gate .flow-icon {
+      background: rgba(45,212,191,0.08);
+      border-color: rgba(45,212,191,0.3);
+    }
+
+    /* ─── FEATURES ─── */
+    .features-section {
+      position: relative;
+      padding: 96px 0;
+      border-top: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .features-inner {
+      max-width: 1200px; margin: 0 auto; padding: 0 32px;
+    }
+
+    .features-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+      margin-top: 56px;
+    }
+
+    .feat-card {
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .feat-card:hover {
+      border-color: var(--border-2);
+      transform: translateY(-2px);
+    }
+
+    .feat-icon {
+      width: 44px; height: 44px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; margin-bottom: 16px;
+    }
+
+    .feat-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+    .feat-desc { font-size: 13px; color: var(--text-2); line-height: 1.6; }
+
+    .feat-chip {
+      display: inline-block;
+      margin-top: 14px;
+      font-size: 11px;
+      padding: 3px 10px; border-radius: 999px;
+      font-family: 'Geist Mono', monospace;
+    }
+
+    /* ─── RULES SECTION ─── */
+    .rules-section {
+      border-top: 1px solid var(--border);
+      background: var(--bg-2);
+      padding: 32px 0;
+    }
+    .rules-inner {
+      max-width: 1200px; margin: 0 auto; padding: 0 32px;
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    }
+    .rules-label { font-size: 12px; color: var(--text-3); letter-spacing: 0.08em; text-transform: uppercase; }
+    .rule-chip {
+      background: rgba(124,107,255,0.08);
+      border: 1px solid rgba(124,107,255,0.2);
+      border-radius: 999px;
+      font-size: 12px; color: #BDB8FF;
+      padding: 4px 12px;
+      font-family: 'Geist Mono', monospace;
+    }
+
+    /* ─── CTA ─── */
+    .cta-section {
+      padding: 120px 32px;
+      max-width: 1200px; margin: 0 auto;
+      text-align: center;
+    }
+
+    .cta-title {
+      font-size: clamp(32px, 4vw, 52px);
+      font-weight: 800; letter-spacing: -0.03em;
+      color: var(--text); margin-bottom: 20px;
+    }
+
+    .cta-sub { font-size: 17px; color: var(--text-2); margin-bottom: 40px; }
+
+    .cta-actions { display: flex; justify-content: center; gap: 12px; }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text-2);
+      border: 1px solid var(--border-2);
+      padding: 14px 28px; border-radius: 10px;
+      font-family: inherit; font-size: 15px; font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .btn-outline:hover { border-color: var(--text-3); color: var(--text); }
+
+    /* ─── FOOTER ─── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 32px;
+    }
+    .footer-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .footer-left { font-size: 13px; color: var(--text-3); display: flex; align-items: center; gap: 10px; }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a { font-size: 13px; color: var(--text-3); transition: color 0.15s; }
+    .footer-links a:hover { color: var(--text-2); }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <div class="logo-mark">F</div>
+      FinComply
+    </div>
+    <div class="nav-links">
+      <a class="nav-link" href="#">Product</a>
+      <a class="nav-link" href="#">Architecture</a>
+      <a class="nav-link" href="#">Rules</a>
+      <a class="nav-link" href="#">Docs</a>
+    </div>
+    <div class="nav-pill">
+      <div class="nav-pill-dot"></div>
+      System operational
+    </div>
+    <button class="btn-nav">Get access</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero-wrap">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="hero">
+    <!-- Left -->
+    <div>
+      <div class="hero-badge">
+        ✦ &nbsp; CAT Compliance · FINRA Rule 6800 Series
+      </div>
+      <h1 class="hero-title">
+        AI-powered<br>
+        <span class="grad">exception triage</span><br>
+        for CAT reporting.
+      </h1>
+      <p class="hero-desc">
+        FinComply closes the reconcile-classify-correct loop that manual processes can't sustain at volume.
+        DSE-owned numerics. Three-model agent loop. Human gate on every correction.
+      </p>
+      <div class="hero-actions">
+        <button class="btn-primary">Request access →</button>
+        <button class="btn-ghost">Read architecture</button>
+      </div>
+    </div>
+
+    <!-- Right: Dashboard card -->
+    <div class="hero-card">
+      <div class="card-header">
+        <span class="card-title">CAT Error Rate Monitor</span>
+        <span class="card-live"><span class="live-dot"></span> Live</span>
+      </div>
+      <div class="card-body">
+        <!-- Gauge -->
+        <div class="gauge-row">
+          <div>
+            <div class="gauge-num">0.87<span class="gauge-unit">%</span></div>
+          </div>
+          <div class="gauge-meta">
+            <div class="gauge-label">Today's error rate · Target ≤1%</div>
+            <div class="gauge-bar">
+              <div class="gauge-fill" style="width:17.4%; background: linear-gradient(90deg, #2DD4BF, #7C6BFF);"></div>
+            </div>
+            <div class="gauge-ticks">
+              <span>0%</span>
+              <span style="color:#7C6BFF">1%</span>
+              <span style="color:#FBB040">3%</span>
+              <span style="color:#F87171">5%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mini pipeline -->
+        <div class="mini-pipeline">
+          <div class="mini-stage">
+            <div class="ms-label">DSE</div>
+            <div class="ms-val" style="color:#A09AB8">847k</div>
+          </div>
+          <div class="mini-stage ms-active">
+            <div class="ms-label">Classified</div>
+            <div class="ms-val" style="color:#7C6BFF">4</div>
+          </div>
+          <div class="mini-stage">
+            <div class="ms-label">In Loop</div>
+            <div class="ms-val" style="color:#FBB040">2</div>
+          </div>
+          <div class="mini-stage">
+            <div class="ms-label">Human Gate</div>
+            <div class="ms-val" style="color:#2DD4BF">2</div>
+          </div>
+        </div>
+
+        <!-- Exception list -->
+        <div class="exc-list">
+          <div class="exc-item">
+            <span class="exc-badge b-crit">CRIT</span>
+            <span class="exc-rule">6830</span>
+            <span class="exc-name">TIF code mismatch · EC-002</span>
+            <span class="exc-status" style="color:#7C6BFF">Supervisor ›</span>
+          </div>
+          <div class="exc-item">
+            <span class="exc-badge b-crit">CRIT</span>
+            <span class="exc-rule">6830</span>
+            <span class="exc-name">Leaves qty on cancel · EC-003</span>
+            <span class="exc-status" style="color:#7C6BFF">Supervisor ›</span>
+          </div>
+          <div class="exc-item">
+            <span class="exc-badge b-high">HIGH</span>
+            <span class="exc-rule">6622</span>
+            <span class="exc-name">OTC deadline miss · EC-017</span>
+            <span class="exc-status" style="color:#2DD4BF">Ready ✓</span>
+          </div>
+          <div class="exc-item">
+            <span class="exc-badge b-ok">PASS</span>
+            <span class="exc-rule">6830</span>
+            <span class="exc-name">Late report · EC-001</span>
+            <span class="exc-status" style="color:#2DD4BF">Ready ✓</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats grid under hero -->
+  <div class="stats-section">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="sc-val">&lt;60s</div>
+        <div class="sc-label">Triage p95 latency</div>
+        <div class="sc-sub">Ingest to correction queued</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-val">≤1%</div>
+        <div class="sc-label">Target error rate</div>
+        <div class="sc-sub">Rule 6893(c) ceiling: 5%</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-val">20</div>
+        <div class="sc-label">Exception classifiers</div>
+        <div class="sc-sub">DSE precision ≥ 99%</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-val">0</div>
+        <div class="sc-label">Numeric hallucinations</div>
+        <div class="sc-sub">Evaluator hard block enforced</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section">
+  <div class="section-eyebrow">How it works</div>
+  <h2 class="section-title">From feedback file to human gate<br>in under 60 seconds.</h2>
+  <p class="section-sub">Three distinct LLM models. One deterministic scoring engine. Zero numeric hallucination by design.</p>
+
+  <div class="flow">
+    <div class="flow-step">
+      <div class="flow-icon">🔢</div>
+      <div class="flow-step-num">01</div>
+      <div class="flow-name">DSE</div>
+      <div class="flow-model">Deterministic</div>
+      <div class="flow-desc">Schema validates + classifies exceptions. Owns all numeric values for submission.</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-icon">🧠</div>
+      <div class="flow-step-num">02</div>
+      <div class="flow-name">Planner</div>
+      <div class="flow-model">Claude Opus 4.5</div>
+      <div class="flow-desc">Reads playbook, plans tool sequence, selects correction template and rule citations.</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-icon">⚡</div>
+      <div class="flow-step-num">03</div>
+      <div class="flow-name">Executor</div>
+      <div class="flow-model">Claude Haiku 4.5</div>
+      <div class="flow-desc">SQL queries, CAT Portal API, RAG lookups, NIST clock sync, security master.</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-icon">🛡️</div>
+      <div class="flow-step-num">04</div>
+      <div class="flow-name">Evaluator</div>
+      <div class="flow-model">Claude Sonnet 4.5</div>
+      <div class="flow-desc">Cross-checks DSE. Hard blocks LLM numerics. Confidence threshold ≥ 0.7 required.</div>
+    </div>
+    <div class="flow-step flow-gate">
+      <div class="flow-icon" style="border-color:rgba(45,212,191,0.3);background:rgba(45,212,191,0.06);">🔒</div>
+      <div class="flow-step-num">05</div>
+      <div class="flow-name">Human Gate</div>
+      <div class="flow-model" style="color:var(--teal)">Always human</div>
+      <div class="flow-desc">Analyst or Supervisor approves. Auto-generates WSP evidence record. Nothing auto-submits.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features-section">
+  <div class="features-inner">
+    <div class="section-eyebrow">Built for compliance</div>
+    <h2 class="section-title">Every design decision<br>is a regulatory decision.</h2>
+
+    <div class="features-grid">
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(124,107,255,0.1)">🔐</div>
+        <div class="feat-title">Deterministic-first numerics</div>
+        <div class="feat-desc">The DSE computes every value that enters a regulatory submission. The Evaluator enforces a hard block on any LLM-generated numeric — zero tolerance.</div>
+        <div class="feat-chip" style="background:rgba(124,107,255,0.1);color:#BDB8FF">DSE owned</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(45,212,191,0.1)">🔗</div>
+        <div class="feat-title">Cross-session agent memory</div>
+        <div class="feat-desc">sessions.md and memory.md persist exception patterns, rule updates, and supervisor override history. Agents learn without retraining.</div>
+        <div class="feat-chip" style="background:rgba(45,212,191,0.1);color:#2DD4BF">Persistent</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(251,176,64,0.1)">📋</div>
+        <div class="feat-title">Immutable WSP evidence chain</div>
+        <div class="feat-desc">Every approval, rejection, or override generates a SHA-256 hash-chained WSP record. 7-year retention, SEC 17a-4, cryptographically tamper-evident.</div>
+        <div class="feat-chip" style="background:rgba(251,176,64,0.1);color:#FBB040">Rule 3110</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(251,113,133,0.1)">⏱️</div>
+        <div class="feat-title">NIST hybrid clock-sync</div>
+        <div class="feat-desc">Real-time outlier rejection and T+1 batch drift analysis. FinComply owns the clock-sync evidence record per device. Rule 4590 / Notice 17-09 compliant.</div>
+        <div class="feat-chip" style="background:rgba(251,113,133,0.1);color:#FB7185">NIST API</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(124,107,255,0.1)">📚</div>
+        <div class="feat-title">Live rulebook RAG</div>
+        <div class="feat-desc">FINRA + SEC + CAT NMS Plan + AWC enforcement precedents. Weekly crawl, diff detection, manual approval gate before any rule enters the production corpus.</div>
+        <div class="feat-chip" style="background:rgba(124,107,255,0.1);color:#BDB8FF">AWC indexed</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(45,212,191,0.1)">⚖️</div>
+        <div class="feat-title">Tiered human authorization</div>
+        <div class="feat-desc">7 exception classes always require supervisor sign-off. 13 are playbook-eligible for analyst approval. Configurable per firm. No blanket auto-submission.</div>
+        <div class="feat-chip" style="background:rgba(45,212,191,0.1);color:#2DD4BF">Rule 3110</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RULES -->
+<div class="rules-section">
+  <div class="rules-inner">
+    <span class="rules-label">Coverage</span>
+    <span class="rule-chip">FINRA 6830</span>
+    <span class="rule-chip">6893(c)</span>
+    <span class="rule-chip">6870</span>
+    <span class="rule-chip">4590</span>
+    <span class="rule-chip">6380A/B</span>
+    <span class="rule-chip">6622</span>
+    <span class="rule-chip">6470</span>
+    <span class="rule-chip">3110</span>
+    <span class="rule-chip">5310</span>
+    <span class="rule-chip">6140</span>
+    <span class="rule-chip">SEC 613</span>
+    <span class="rule-chip">15c3-5</span>
+  </div>
+</div>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2 class="cta-title">Stop breaching 6893(c)<br>during volume spikes.</h2>
+  <p class="cta-sub">FinComply is a public reference architecture. On-prem or private cloud. US data residency enforced. LLM abstraction layer supports any firm-approved model.</p>
+  <div class="cta-actions">
+    <button class="btn-primary">Request access →</button>
+    <button class="btn-outline">Read the PRD</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-left">
+      <div class="logo-mark" style="width:24px;height:24px;font-size:11px">F</div>
+      FinComply · Public reference architecture
+    </div>
+    <div class="footer-links">
+      <a href="#">GitHub</a>
+      <a href="#">PRD</a>
+      <a href="#">Architecture</a>
+      <a href="#">License</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

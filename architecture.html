@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinComply — System Architecture</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07060F;
+      --surface: rgba(255,255,255,0.04);
+      --border: rgba(255,255,255,0.08);
+      --violet: #7C6BFF;
+      --teal: #2DD4BF;
+      --amber: #FBB040;
+      --rose: #FB7185;
+      --green: #22C55E;
+      --red: #EF4444;
+      --text: #E8E6F0;
+      --muted: #A09AB8;
+      --faint: #544F6E;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; min-height: 100vh; }
+
+    /* ---- Header ---- */
+    .header {
+      padding: 28px 48px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .header-left { display: flex; align-items: center; gap: 16px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 9px;
+      background: linear-gradient(135deg, #7C6BFF 0%, #2DD4BF 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 17px; color: #fff; letter-spacing: -1px;
+    }
+    .header h1 { font-size: 19px; font-weight: 600; letter-spacing: -0.3px; }
+    .header p { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+    .header-badges { display: flex; gap: 8px; }
+    .badge {
+      font-size: 11px; font-family: 'JetBrains Mono', monospace;
+      padding: 4px 11px; border-radius: 20px; border: 1px solid;
+    }
+    .badge-violet { background: rgba(124,107,255,0.12); color: var(--violet); border-color: rgba(124,107,255,0.25); }
+    .badge-teal { background: rgba(45,212,191,0.10); color: var(--teal); border-color: rgba(45,212,191,0.25); }
+
+    /* ---- Sections ---- */
+    .section { padding: 28px 48px; }
+    .section-label {
+      font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--faint); margin-bottom: 14px;
+    }
+
+    /* ---- Diagram ---- */
+    .diagram-wrap {
+      background: rgba(255,255,255,0.018);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 16px;
+      overflow: hidden;
+    }
+    .diagram-svg { width: 100%; height: auto; display: block; }
+
+    /* SVG Flow Animations */
+    @keyframes flow { to { stroke-dashoffset: -22; } }
+    @keyframes flow-slow { to { stroke-dashoffset: -28; } }
+    .f-teal   { stroke: #2DD4BF; stroke-dasharray: 7 4; animation: flow 1.3s linear infinite; fill: none; }
+    .f-violet { stroke: #7C6BFF; stroke-dasharray: 7 4; animation: flow 1.7s linear infinite; fill: none; }
+    .f-amber  { stroke: #FBB040; stroke-dasharray: 7 4; animation: flow-slow 2.2s linear infinite; fill: none; }
+    .f-green  { stroke: #22C55E; stroke-dasharray: 5 4; animation: flow 1.9s linear infinite; fill: none; }
+    .f-red    { stroke: #EF4444; stroke-dasharray: 7 4; animation: flow 1.5s linear infinite; fill: none; }
+    .f-faint  { stroke: #544F6E; stroke-dasharray: 5 3; fill: none; }
+
+    /* ---- State Machine ---- */
+    .state-machine {
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px 22px; background: rgba(255,255,255,0.018);
+      overflow-x: auto;
+    }
+    .state-row { display: flex; align-items: center; gap: 0; min-width: max-content; flex-wrap: nowrap; }
+    .state-pill {
+      padding: 5px 13px; border-radius: 20px; font-size: 10.5px; font-weight: 500;
+      font-family: 'JetBrains Mono', monospace; white-space: nowrap; border: 1px solid;
+    }
+    .state-arr { color: var(--faint); font-size: 13px; padding: 0 5px; flex-shrink: 0; }
+    .state-fork { display: flex; flex-direction: column; gap: 5px; }
+    .s-gray { background: rgba(84,79,110,0.15); color: #7A7590; border-color: rgba(84,79,110,0.3); }
+    .s-violet { background: rgba(124,107,255,0.12); color: var(--violet); border-color: rgba(124,107,255,0.3); }
+    .s-teal { background: rgba(45,212,191,0.12); color: var(--teal); border-color: rgba(45,212,191,0.3); }
+    .s-amber { background: rgba(251,176,64,0.12); color: var(--amber); border-color: rgba(251,176,64,0.3); }
+    .s-rose { background: rgba(251,113,133,0.12); color: var(--rose); border-color: rgba(251,113,133,0.3); }
+    .s-green { background: rgba(34,197,94,0.12); color: var(--green); border-color: rgba(34,197,94,0.3); }
+    .s-red { background: rgba(239,68,68,0.12); color: var(--red); border-color: rgba(239,68,68,0.3); }
+    .state-terminals { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+    .state-terminals span { font-size: 11px; color: var(--faint); }
+
+    /* ---- Analysis Grid ---- */
+    .analysis-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .analysis-card {
+      background: rgba(255,255,255,0.034);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px; overflow: hidden;
+    }
+    .analysis-header {
+      padding: 15px 18px; border-bottom: 1px solid rgba(255,255,255,0.07);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .a-icon {
+      width: 30px; height: 30px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center; font-size: 15px;
+    }
+    .ai-v { background: rgba(124,107,255,0.15); }
+    .ai-t { background: rgba(45,212,191,0.15); }
+    .ai-r { background: rgba(251,113,133,0.15); }
+    .a-title { font-size: 13px; font-weight: 600; }
+    .a-sub { font-size: 11px; color: var(--faint); margin-top: 1px; }
+    .analysis-body { padding: 14px 18px; }
+    .a-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.045);
+    }
+    .a-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .a-dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 7px; flex-shrink: 0; }
+    .a-text { font-size: 12.5px; line-height: 1.62; color: var(--muted); }
+    .a-text strong { color: var(--text); font-weight: 600; }
+    code { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--violet); }
+
+    /* ---- Footer ---- */
+    footer {
+      padding: 18px 48px;
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .f-label { font-size: 11px; color: var(--faint); margin-right: 4px; }
+    .tech-tag {
+      font-size: 10.5px; padding: 3px 10px; border-radius: 20px;
+      background: rgba(255,255,255,0.05); color: var(--muted);
+      border: 1px solid rgba(255,255,255,0.07);
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ================================================================ -->
+<!-- HEADER -->
+<!-- ================================================================ -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo">FC</div>
+    <div>
+      <h1>FinComply — System Architecture</h1>
+      <p>CAT Compliance AI Agent &nbsp;·&nbsp; Regulatory Exception Management &amp; WSP Audit Chain</p>
+    </div>
+  </div>
+  <div class="header-badges">
+    <span class="badge badge-violet">MVP v1.0</span>
+    <span class="badge badge-teal">10 services · Docker Compose</span>
+  </div>
+</header>
+
+<!-- ================================================================ -->
+<!-- ARCHITECTURE DIAGRAM -->
+<!-- ================================================================ -->
+<div class="section" style="padding-bottom: 0;">
+  <div class="section-label">Architecture &amp; Data Flow</div>
+  <div class="diagram-wrap">
+
+    <svg class="diagram-svg" viewBox="0 0 1180 598" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- Arrowhead markers -->
+        <marker id="m-teal"   markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><path d="M0,0 L7,2.5 L0,5 Z" fill="#2DD4BF"/></marker>
+        <marker id="m-violet" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><path d="M0,0 L7,2.5 L0,5 Z" fill="#7C6BFF"/></marker>
+        <marker id="m-amber"  markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><path d="M0,0 L7,2.5 L0,5 Z" fill="#FBB040"/></marker>
+        <marker id="m-green"  markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><path d="M0,0 L7,2.5 L0,5 Z" fill="#22C55E"/></marker>
+        <marker id="m-red"    markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><path d="M0,0 L7,2.5 L0,5 Z" fill="#EF4444"/></marker>
+        <marker id="m-faint"  markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><path d="M0,0 L7,2.5 L0,5 Z" fill="#544F6E"/></marker>
+        <!-- Glow filter -->
+        <filter id="glow-violet" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="3" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <!-- Radial gradients for background orbs -->
+        <radialGradient id="orb-v" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#7C6BFF" stop-opacity="0.10"/>
+          <stop offset="100%" stop-color="#7C6BFF" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="orb-t" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.07"/>
+          <stop offset="100%" stop-color="#2DD4BF" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <!-- Background ambiance -->
+      <ellipse cx="880" cy="310" rx="280" ry="220" fill="url(#orb-v)"/>
+      <ellipse cx="180" cy="280" rx="200" ry="160" fill="url(#orb-t)"/>
+
+      <!-- ============================================================ -->
+      <!-- LAYER BAND BACKGROUNDS                                        -->
+      <!--   L1 Ingestion:       y 22–108                               -->
+      <!--   L2 Classification:  y 128–214                              -->
+      <!--   L3 AI Loop:         y 234–340                              -->
+      <!--   L4 Data / API:      y 358–448                              -->
+      <!--   L5 Frontend/Human:  y 466–568                              -->
+      <!-- ============================================================ -->
+
+      <rect x="0" y="22" width="1180" height="86" fill="rgba(45,212,191,0.025)" rx="0"/>
+      <text x="8" y="67" font-family="JetBrains Mono,monospace" font-size="8.5" fill="#2DD4BF" opacity="0.45" font-weight="600" letter-spacing="0.08em">INGESTION</text>
+
+      <rect x="0" y="128" width="1180" height="86" fill="rgba(124,107,255,0.025)" rx="0"/>
+      <text x="8" y="173" font-family="JetBrains Mono,monospace" font-size="8.5" fill="#7C6BFF" opacity="0.45" font-weight="600" letter-spacing="0.08em">CLASSIFICATION</text>
+
+      <rect x="0" y="234" width="1180" height="106" fill="rgba(45,212,191,0.025)" rx="0"/>
+      <text x="8" y="290" font-family="JetBrains Mono,monospace" font-size="8.5" fill="#2DD4BF" opacity="0.45" font-weight="600" letter-spacing="0.08em">AI LOOP</text>
+
+      <rect x="0" y="358" width="1180" height="90" fill="rgba(34,197,94,0.025)" rx="0"/>
+      <text x="8" y="406" font-family="JetBrains Mono,monospace" font-size="8.5" fill="#22C55E" opacity="0.45" font-weight="600" letter-spacing="0.08em">DATA / API</text>
+
+      <rect x="0" y="466" width="1180" height="102" fill="rgba(251,176,64,0.025)" rx="0"/>
+      <text x="8" y="520" font-family="JetBrains Mono,monospace" font-size="8.5" fill="#FBB040" opacity="0.45" font-weight="600" letter-spacing="0.08em">FRONTEND</text>
+
+      <!-- ============================================================ -->
+      <!-- FLOW ARROWS (drawn under boxes)                               -->
+      <!-- Box edges reference:                                          -->
+      <!--  SFTP        r=168 cy=65                                     -->
+      <!--  Ingestion   l=222 r=390 cy=65                               -->
+      <!--  Redis:pars  l=440 r=642 cy=65 bot=88                        -->
+      <!--  DSE         l=370 r=592 cy=171 bot=194                      -->
+      <!--  Redis:cls   l=660 r=882 cy=171 bot=194                      -->
+      <!--  Orch        l=26 r=194 cy=289 bot=312                       -->
+      <!--  Planner     l=265 r=403 cy=289                              -->
+      <!--  Executor    l=430 r=568 cy=289                              -->
+      <!--  Evaluator   l=593 r=731 cy=289                              -->
+      <!--  Anthropic   l=800 r=958 cy=290                              -->
+      <!--  FastAPI     l=26 r=194 cy=401                               -->
+      <!--  PostgreSQL  l=270 r=457 cy=401 top=380                      -->
+      <!--  Redis(inf)  l=476 r=633 cy=401                              -->
+      <!--  MinIO       l=654 r=796 cy=401                              -->
+      <!--  React UI    l=26 r=194 cy=519                               -->
+      <!--  Humans      group l=250 top=480                             -->
+      <!-- ============================================================ -->
+
+      <!-- 1. SFTP → Ingestion -->
+      <path class="f-teal" stroke-width="1.5" marker-end="url(#m-teal)"
+        d="M 168 65 L 222 65"/>
+      <text x="195" y="59" font-family="Inter,sans-serif" font-size="9" fill="#2DD4BF" text-anchor="middle" opacity="0.7">SSH·30s</text>
+
+      <!-- 2. Ingestion → Redis:parsed -->
+      <path class="f-teal" stroke-width="1.5" marker-end="url(#m-teal)"
+        d="M 390 65 L 440 65"/>
+      <text x="415" y="59" font-family="Inter,sans-serif" font-size="9" fill="#2DD4BF" text-anchor="middle" opacity="0.7">XADD</text>
+
+      <!-- 3. Redis:parsed → DSE (down-left curve) -->
+      <path class="f-teal" stroke-width="1.5" marker-end="url(#m-teal)"
+        d="M 541 88 C 541 115 481 115 481 128"/>
+      <text x="555" y="110" font-family="Inter,sans-serif" font-size="9" fill="#2DD4BF" opacity="0.7">XREADGROUP</text>
+
+      <!-- 4. DSE → Redis:classified -->
+      <path class="f-violet" stroke-width="1.5" marker-end="url(#m-violet)"
+        d="M 592 171 L 660 171"/>
+      <text x="626" y="164" font-family="Inter,sans-serif" font-size="9" fill="#7C6BFF" text-anchor="middle" opacity="0.7">XADD</text>
+
+      <!-- 5. Redis:classified → Orchestrator (long curve down-left) -->
+      <path class="f-teal" stroke-width="1.5" marker-end="url(#m-teal)"
+        d="M 690 194 C 690 224 110 224 110 234"/>
+      <text x="400" y="220" font-family="Inter,sans-serif" font-size="9" fill="#2DD4BF" text-anchor="middle" opacity="0.7">XREADGROUP · consumer group</text>
+
+      <!-- 6. Orchestrator → Planner -->
+      <path class="f-violet" stroke-width="1.5" marker-end="url(#m-violet)"
+        d="M 194 289 L 265 289"/>
+      <text x="230" y="283" font-family="Inter,sans-serif" font-size="9" fill="#7C6BFF" text-anchor="middle" opacity="0.7">HTTP</text>
+
+      <!-- 7. Planner → Executor (within agent loop) -->
+      <path class="f-violet" stroke-width="1.5" marker-end="url(#m-violet)"
+        d="M 403 289 L 430 289"/>
+
+      <!-- 8. Executor → Evaluator -->
+      <path class="f-violet" stroke-width="1.5" marker-end="url(#m-violet)"
+        d="M 568 289 L 593 289"/>
+
+      <!-- 9a. Evaluator → Anthropic API -->
+      <path class="f-red" stroke-width="1.5" marker-end="url(#m-red)"
+        d="M 731 282 L 800 282"/>
+
+      <!-- 9b. Anthropic → Evaluator (response) -->
+      <path class="f-red" stroke-width="1.5" marker-end="url(#m-red)"
+        d="M 800 298 L 731 298"/>
+      <text x="765" y="277" font-family="Inter,sans-serif" font-size="9" fill="#EF4444" text-anchor="middle" opacity="0.7">LLM call</text>
+
+      <!-- 10. DSE → PostgreSQL (writes ExceptionRecord) -->
+      <path class="f-green" stroke-width="1.5" marker-end="url(#m-green)"
+        d="M 481 194 C 481 286 362 286 362 380"/>
+      <text x="445" y="260" font-family="Inter,sans-serif" font-size="9" fill="#22C55E" opacity="0.7">writes ExceptionRecord</text>
+
+      <!-- 11. Orchestrator → PostgreSQL (state transitions) -->
+      <path class="f-green" stroke-width="1.5" marker-end="url(#m-green)"
+        d="M 110 312 C 110 349 330 349 330 380"/>
+      <text x="175" y="348" font-family="Inter,sans-serif" font-size="9" fill="#22C55E" opacity="0.7">state transitions</text>
+
+      <!-- 12. Agents → PostgreSQL (plan / exec / eval records) -->
+      <path class="f-green" stroke-width="1.5" marker-end="url(#m-green)"
+        d="M 498 312 C 498 350 410 350 410 380"/>
+
+      <!-- 13a. FastAPI → PostgreSQL -->
+      <path class="f-violet" stroke-width="1.5" marker-end="url(#m-violet)"
+        d="M 194 399 L 270 399"/>
+
+      <!-- 13b. PostgreSQL → FastAPI (reads) -->
+      <path class="f-violet" stroke-width="1.5" marker-end="url(#m-violet)"
+        d="M 270 411 L 194 411"/>
+      <text x="232" y="395" font-family="Inter,sans-serif" font-size="9" fill="#7C6BFF" text-anchor="middle" opacity="0.7">R/W</text>
+
+      <!-- 14. React UI → FastAPI (JWT) -->
+      <path class="f-amber" stroke-width="1.5" marker-end="url(#m-amber)"
+        d="M 110 466 L 110 448"/>
+      <text x="125" y="457" font-family="Inter,sans-serif" font-size="9" fill="#FBB040" opacity="0.7">JWT</text>
+
+      <!-- 15. Human reviewers → FastAPI (review actions → WSP) -->
+      <path class="f-amber" stroke-width="1.5" marker-end="url(#m-amber)"
+        d="M 390 466 C 390 452 194 452 194 448"/>
+      <text x="290" y="448" font-family="Inter,sans-serif" font-size="9" fill="#FBB040" text-anchor="middle" opacity="0.7">approve · reject · override → WSP hash chain</text>
+
+      <!-- 16. Redis (streams) → FastAPI (WSP chain head read) -->
+      <path class="f-green" stroke-width="1.5" marker-end="url(#m-green)"
+        d="M 476 380 C 476 362 194 362 194 380"/>
+      <text x="335" y="358" font-family="Inter,sans-serif" font-size="9" fill="#22C55E" text-anchor="middle" opacity="0.7">WSP chain head · O(1)</text>
+
+      <!-- 17. Ingestion → MinIO (raw event archival, right-side route) -->
+      <path class="f-faint" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#m-faint)"
+        d="M 390 82 C 840 82 840 380 796 401"/>
+      <text x="852" y="220" font-family="Inter,sans-serif" font-size="9" fill="#544F6E" opacity="0.8" text-anchor="middle">raw event archive</text>
+
+      <!-- ============================================================ -->
+      <!-- SERVICE BOXES — Layer 1: Ingestion                           -->
+      <!-- ============================================================ -->
+
+      <!-- Mock SFTP Server -->
+      <rect x="26" y="42" width="142" height="46" rx="8" fill="#110F1E" stroke="#3D3A5C" stroke-width="1"/>
+      <text x="97" y="62" font-family="Inter,sans-serif" font-size="11.5" font-weight="500" fill="#8A86A8" text-anchor="middle">Mock SFTP</text>
+      <text x="97" y="77" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#4A4568" text-anchor="middle">port 22 · CAT feed</text>
+
+      <!-- Ingestion Service -->
+      <rect x="222" y="42" width="168" height="46" rx="8" fill="#071820" stroke="#2DD4BF" stroke-width="1"/>
+      <text x="306" y="62" font-family="Inter,sans-serif" font-size="11.5" font-weight="500" fill="#E8E6F0" text-anchor="middle">Ingestion Service</text>
+      <text x="306" y="77" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#2DD4BF" text-anchor="middle">SHA-256 dedup · idempotent</text>
+
+      <!-- Redis Stream: feedback:parsed -->
+      <rect x="440" y="42" width="202" height="46" rx="8" fill="rgba(45,212,191,0.07)" stroke="#2DD4BF" stroke-width="1" stroke-dasharray="4 2"/>
+      <text x="541" y="62" font-family="Inter,sans-serif" font-size="11.5" font-weight="500" fill="#2DD4BF" text-anchor="middle">Redis Stream</text>
+      <text x="541" y="77" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#1E8A7A" text-anchor="middle">feedback:parsed</text>
+
+      <!-- ============================================================ -->
+      <!-- Layer 2: Classification                                       -->
+      <!-- ============================================================ -->
+
+      <!-- DSE -->
+      <rect x="370" y="148" width="222" height="46" rx="8" fill="#0E0B22" stroke="#7C6BFF" stroke-width="1"/>
+      <text x="481" y="168" font-family="Inter,sans-serif" font-size="11.5" font-weight="500" fill="#E8E6F0" text-anchor="middle">Deterministic Scoring Engine</text>
+      <text x="481" y="183" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#7C6BFF" text-anchor="middle">20 classifiers · @classifier(N) decorator</text>
+
+      <!-- Redis Stream: exceptions:classified -->
+      <rect x="660" y="148" width="222" height="46" rx="8" fill="rgba(45,212,191,0.07)" stroke="#2DD4BF" stroke-width="1" stroke-dasharray="4 2"/>
+      <text x="771" y="168" font-family="Inter,sans-serif" font-size="11.5" font-weight="500" fill="#2DD4BF" text-anchor="middle">Redis Stream</text>
+      <text x="771" y="183" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#1E8A7A" text-anchor="middle">exceptions:classified</text>
+
+      <!-- DSE annotation: PLAYBOOK vs SUPERVISOR -->
+      <rect x="370" y="200" width="222" height="20" rx="4" fill="rgba(124,107,255,0.07)" stroke="rgba(124,107,255,0.2)" stroke-width="1"/>
+      <text x="481" y="213" font-family="JetBrains Mono,monospace" font-size="8.5" fill="#7C6BFF" text-anchor="middle">PLAYBOOK_ELIGIBLE · SUPERVISOR_REQUIRED</text>
+
+      <!-- ============================================================ -->
+      <!-- Layer 3: AI Loop                                              -->
+      <!-- ============================================================ -->
+
+      <!-- Orchestrator -->
+      <rect x="26" y="266" width="168" height="46" rx="8" fill="#071820" stroke="#2DD4BF" stroke-width="1"/>
+      <text x="110" y="286" font-family="Inter,sans-serif" font-size="11.5" font-weight="500" fill="#E8E6F0" text-anchor="middle">Orchestrator</text>
+      <text x="110" y="301" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#2DD4BF" text-anchor="middle">loop · max 3 iter</text>
+
+      <!-- Three-model agent loop group background -->
+      <rect x="256" y="252" width="484" height="78" rx="10" fill="rgba(124,107,255,0.06)" stroke="rgba(124,107,255,0.18)" stroke-width="1"/>
+      <text x="498" y="267" font-family="JetBrains Mono,monospace" font-size="8.5" fill="#7C6BFF" text-anchor="middle" opacity="0.65" letter-spacing="0.06em">THREE-MODEL AGENT LOOP</text>
+
+      <!-- Planner (Opus) -->
+      <rect x="265" y="272" width="138" height="46" rx="7" fill="#0E0B22" stroke="#7C6BFF" stroke-width="1"/>
+      <text x="334" y="291" font-family="Inter,sans-serif" font-size="11.5" font-weight="500" fill="#E8E6F0" text-anchor="middle">Planner</text>
+      <text x="334" y="306" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#7C6BFF" text-anchor="middle">claude-opus-4-5</text>
+
+      <!-- Executor (Haiku) -->
+      <rect x="430" y="272" width="138" height="46" rx="7" fill="#0E0B22" stroke="#7C6BFF" stroke-width="1"/>
+      <text x="499" y="291" font-family="Inter,sans-serif" font-size="11.5" font-weight="500" fill="#E8E6F0" text-anchor="middle">Executor</text>
+      <text x="499" y="306" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#7C6BFF" text-anchor="middle">claude-haiku-4-5</text>
+
+      <!-- Evaluator (Sonnet) -->
+      <rect x="595" y="272" width="138" height="46" rx="7" fill="#0E0B22" stroke="#7C6BFF" stroke-width="1"/>
+      <text x="664" y="291" font-family="Inter,sans-serif" font-size="11.5" font-weight="500" fill="#E8E6F0" text-anchor="middle">Evaluator</text>
+      <text x="664" y="306" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#7C6BFF" text-anchor="middle">claude-sonnet-4-5</text>
+
+      <!-- Anthropic API (external) -->
+      <rect x="800" y="258" width="158" height="72" rx="8" fill="#1A0A0A" stroke="#EF4444" stroke-width="1"/>
+      <text x="879" y="282" font-family="Inter,sans-serif" font-size="11.5" font-weight="500" fill="#E8E6F0" text-anchor="middle">Anthropic API</text>
+      <text x="879" y="297" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#EF4444" text-anchor="middle">claude-* · external</text>
+      <text x="879" y="312" font-family="JetBrains Mono,monospace" font-size="8.5" fill="#7A3030" text-anchor="middle">prompt cache · ephemeral</text>
+
+      <!-- Evaluator annotation: numeric hard block -->
+      <rect x="595" y="322" width="138" height="18" rx="4" fill="rgba(251,176,64,0.08)" stroke="rgba(251,176,64,0.2)" stroke-width="1"/>
+      <text x="664" y="334" font-family="JetBrains Mono,monospace" font-size="8" fill="#FBB040" text-anchor="middle">numeric hard block (pre-LLM)</text>
+
+      <!-- ============================================================ -->
+      <!-- Layer 4: Data / API                                           -->
+      <!-- ============================================================ -->
+
+      <!-- FastAPI Gateway -->
+      <rect x="26" y="380" width="168" height="46" rx="8" fill="#0E0B22" stroke="#7C6BFF" stroke-width="1"/>
+      <text x="110" y="400" font-family="Inter,sans-serif" font-size="11.5" font-weight="500" fill="#E8E6F0" text-anchor="middle">FastAPI Gateway</text>
+      <text x="110" y="415" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#7C6BFF" text-anchor="middle">:8000 · JWT · RBAC</text>
+
+      <!-- PostgreSQL + pgvector -->
+      <rect x="270" y="380" width="187" height="46" rx="8" fill="#07140E" stroke="#22C55E" stroke-width="1"/>
+      <text x="363" y="400" font-family="Inter,sans-serif" font-size="11.5" font-weight="500" fill="#E8E6F0" text-anchor="middle">PostgreSQL 16</text>
+      <text x="363" y="415" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#22C55E" text-anchor="middle">pgvector · append-only WSP</text>
+
+      <!-- Redis Infra -->
+      <rect x="476" y="380" width="157" height="46" rx="8" fill="#07140E" stroke="#22C55E" stroke-width="1"/>
+      <text x="554" y="400" font-family="Inter,sans-serif" font-size="11.5" font-weight="500" fill="#E8E6F0" text-anchor="middle">Redis</text>
+      <text x="554" y="415" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#22C55E" text-anchor="middle">streams · WSP chain head</text>
+
+      <!-- MinIO -->
+      <rect x="654" y="380" width="142" height="46" rx="8" fill="#07140E" stroke="#22C55E" stroke-width="1"/>
+      <text x="725" y="400" font-family="Inter,sans-serif" font-size="11.5" font-weight="500" fill="#E8E6F0" text-anchor="middle">MinIO</text>
+      <text x="725" y="415" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#22C55E" text-anchor="middle">raw event archive</text>
+
+      <!-- SEC 17a-4 annotation on PostgreSQL -->
+      <rect x="270" y="430" width="187" height="18" rx="4" fill="rgba(34,197,94,0.07)" stroke="rgba(34,197,94,0.2)" stroke-width="1"/>
+      <text x="363" y="442" font-family="JetBrains Mono,monospace" font-size="8.5" fill="#22C55E" text-anchor="middle">deny_mutation() trigger · SEC 17a-4</text>
+
+      <!-- ============================================================ -->
+      <!-- Layer 5: Frontend / Human Gate                                -->
+      <!-- ============================================================ -->
+
+      <!-- React UI -->
+      <rect x="26" y="490" width="168" height="46" rx="8" fill="#12091A" stroke="#FBB040" stroke-width="1"/>
+      <text x="110" y="510" font-family="Inter,sans-serif" font-size="11.5" font-weight="500" fill="#E8E6F0" text-anchor="middle">React UI</text>
+      <text x="110" y="525" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#FBB040" text-anchor="middle">:3000 · Vite · TanStack Q</text>
+
+      <!-- Human personas group -->
+      <rect x="250" y="478" width="490" height="76" rx="10" fill="rgba(251,176,64,0.045)" stroke="rgba(251,176,64,0.14)" stroke-width="1"/>
+      <text x="495" y="492" font-family="JetBrains Mono,monospace" font-size="8.5" fill="#FBB040" text-anchor="middle" opacity="0.6" letter-spacing="0.06em">HUMAN GATE · REVIEW PERSONAS</text>
+
+      <!-- Analyst -->
+      <rect x="263" y="498" width="98" height="44" rx="7" fill="rgba(45,212,191,0.10)" stroke="rgba(45,212,191,0.28)" stroke-width="1"/>
+      <text x="312" y="517" font-family="Inter,sans-serif" font-size="11" font-weight="500" fill="#2DD4BF" text-anchor="middle">Analyst</text>
+      <text x="312" y="531" font-family="JetBrains Mono,monospace" font-size="9" fill="#1A9B8A" text-anchor="middle">approve · escalate</text>
+
+      <!-- Supervisor -->
+      <rect x="376" y="498" width="108" height="44" rx="7" fill="rgba(251,176,64,0.10)" stroke="rgba(251,176,64,0.28)" stroke-width="1"/>
+      <text x="430" y="517" font-family="Inter,sans-serif" font-size="11" font-weight="500" fill="#FBB040" text-anchor="middle">Supervisor</text>
+      <text x="430" y="531" font-family="JetBrains Mono,monospace" font-size="9" fill="#C89030" text-anchor="middle">approve · override</text>
+
+      <!-- CCO -->
+      <rect x="499" y="498" width="72" height="44" rx="7" fill="rgba(160,154,184,0.08)" stroke="rgba(160,154,184,0.2)" stroke-width="1"/>
+      <text x="535" y="517" font-family="Inter,sans-serif" font-size="11" font-weight="500" fill="#A09AB8" text-anchor="middle">CCO</text>
+      <text x="535" y="531" font-family="JetBrains Mono,monospace" font-size="9" fill="#544F6E" text-anchor="middle">read-only</text>
+
+      <!-- Examiner (FINRA) -->
+      <rect x="586" y="498" width="118" height="44" rx="7" fill="rgba(84,79,110,0.10)" stroke="rgba(84,79,110,0.22)" stroke-width="1"/>
+      <text x="645" y="517" font-family="Inter,sans-serif" font-size="11" font-weight="500" fill="#7A7590" text-anchor="middle">Examiner</text>
+      <text x="645" y="531" font-family="JetBrains Mono,monospace" font-size="9" fill="#3E3A56" text-anchor="middle">FINRA · read-only</text>
+
+      <!-- ============================================================ -->
+      <!-- LEGEND (bottom-right)                                         -->
+      <!-- ============================================================ -->
+      <rect x="960" y="340" width="210" height="248" rx="10" fill="rgba(0,0,0,0.35)" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+      <text x="1065" y="360" font-family="JetBrains Mono,monospace" font-size="8.5" fill="#544F6E" text-anchor="middle" font-weight="600" letter-spacing="0.08em">LEGEND</text>
+
+      <!-- Teal stream -->
+      <line x1="976" y1="378" x2="1008" y2="378" stroke="#2DD4BF" stroke-width="1.5" stroke-dasharray="7 4"/>
+      <text x="1018" y="382" font-family="Inter,sans-serif" font-size="10.5" fill="#A09AB8">Redis stream (XADD/XREADGROUP)</text>
+
+      <!-- Violet API -->
+      <line x1="976" y1="400" x2="1008" y2="400" stroke="#7C6BFF" stroke-width="1.5" stroke-dasharray="7 4"/>
+      <text x="1018" y="404" font-family="Inter,sans-serif" font-size="10.5" fill="#A09AB8">HTTP / REST (API calls)</text>
+
+      <!-- Green storage -->
+      <line x1="976" y1="422" x2="1008" y2="422" stroke="#22C55E" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text x="1018" y="426" font-family="Inter,sans-serif" font-size="10.5" fill="#A09AB8">Storage read / write</text>
+
+      <!-- Amber human -->
+      <line x1="976" y1="444" x2="1008" y2="444" stroke="#FBB040" stroke-width="1.5" stroke-dasharray="7 4"/>
+      <text x="1018" y="448" font-family="Inter,sans-serif" font-size="10.5" fill="#A09AB8">Human interaction / JWT</text>
+
+      <!-- Red LLM -->
+      <line x1="976" y1="466" x2="1008" y2="466" stroke="#EF4444" stroke-width="1.5" stroke-dasharray="7 4"/>
+      <text x="1018" y="470" font-family="Inter,sans-serif" font-size="10.5" fill="#A09AB8">External LLM call</text>
+
+      <!-- Faint archive -->
+      <line x1="976" y1="488" x2="1008" y2="488" stroke="#544F6E" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <text x="1018" y="492" font-family="Inter,sans-serif" font-size="10.5" fill="#A09AB8">Archival / secondary path</text>
+
+      <!-- Stream box -->
+      <rect x="976" y="502" width="20" height="12" rx="2" fill="rgba(45,212,191,0.07)" stroke="#2DD4BF" stroke-dasharray="3 1.5" stroke-width="1"/>
+      <text x="1018" y="512" font-family="Inter,sans-serif" font-size="10.5" fill="#A09AB8">Redis stream node</text>
+
+      <!-- External box -->
+      <rect x="976" y="522" width="20" height="12" rx="2" fill="#1A0A0A" stroke="#EF4444" stroke-width="1"/>
+      <text x="1018" y="532" font-family="Inter,sans-serif" font-size="10.5" fill="#A09AB8">External / unmanaged</text>
+
+      <!-- Faint external box -->
+      <rect x="976" y="542" width="20" height="12" rx="2" fill="#110F1E" stroke="#3D3A5C" stroke-width="1"/>
+      <text x="1018" y="552" font-family="Inter,sans-serif" font-size="10.5" fill="#A09AB8">Mock / test service</text>
+
+      <!-- Tools sub-label for executor -->
+      <text x="499" y="342" font-family="JetBrains Mono,monospace" font-size="8" fill="#544F6E" text-anchor="middle">8 tools: lookup_order · check_nbbo · query_rulebook_rag · …</text>
+
+    </svg>
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<!-- STATE MACHINE                                                      -->
+<!-- ================================================================ -->
+<div class="section" style="padding-top: 22px; padding-bottom: 0;">
+  <div class="section-label">Exception State Machine &nbsp;—&nbsp; 14 States</div>
+  <div class="state-machine">
+    <div class="state-row">
+      <div class="state-pill s-gray">INGESTED</div>
+      <span class="state-arr">→</span>
+      <div class="state-pill s-violet">PLANNING</div>
+      <span class="state-arr">→</span>
+      <div class="state-pill s-violet">EXECUTING</div>
+      <span class="state-arr">→</span>
+      <div class="state-pill s-violet">EVALUATING</div>
+      <span class="state-arr">→</span>
+      <div class="state-fork">
+        <div class="state-pill s-teal">ANALYST_QUEUE</div>
+        <div class="state-pill s-amber">SUPERVISOR_QUEUE</div>
+      </div>
+      <span class="state-arr">→</span>
+      <div class="state-fork">
+        <div class="state-pill s-green">APPROVED</div>
+        <div class="state-pill s-rose">REWORK ↺</div>
+        <div class="state-pill s-red">REJECTED</div>
+      </div>
+      <span class="state-arr">→</span>
+      <div class="state-pill s-violet">SUBMITTED</div>
+      <span class="state-arr">→</span>
+      <div class="state-pill s-green">CONFIRMED</div>
+      <span class="state-arr">→</span>
+      <div class="state-pill s-gray">CLOSED</div>
+    </div>
+    <div class="state-terminals">
+      <div class="state-pill s-red" style="font-size:10px;padding:4px 10px;">AGENT_FAILED → supervisor queue</div>
+      <div class="state-pill s-red" style="font-size:10px;padding:4px 10px;">RESUBMIT_FAILED → terminal</div>
+      <span>REWORK loops back to PLANNING (max 3 total iterations before AGENT_FAILED)</span>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<!-- ANALYSIS SECTIONS                                                  -->
+<!-- ================================================================ -->
+<div class="section" style="padding-top: 22px;">
+  <div class="section-label">Design Analysis</div>
+  <div class="analysis-grid">
+
+    <!-- Tradeoffs -->
+    <div class="analysis-card">
+      <div class="analysis-header">
+        <div class="a-icon ai-v">⚖</div>
+        <div>
+          <div class="a-title">Design Tradeoffs</div>
+          <div class="a-sub">Architecture decisions and their costs</div>
+        </div>
+      </div>
+      <div class="analysis-body">
+
+        <div class="a-item">
+          <div class="a-dot" style="background:#2DD4BF"></div>
+          <div class="a-text"><strong>Redis Streams over Kafka.</strong> Eliminates broker management, ZooKeeper, and partition tuning. Cost: weaker at-least-once delivery guarantees under broker failure and no replay-from-beginning across consumer groups after stream trimming. Acceptable for CAT — ingestion is batch (daily files), not high-throughput continuous.</div>
+        </div>
+
+        <div class="a-item">
+          <div class="a-dot" style="background:#7C6BFF"></div>
+          <div class="a-text"><strong>Three-model agent split (Opus → Haiku → Sonnet).</strong> Optimizes cost per token: Opus for complex planning, Haiku for repetitive tool calls, Sonnet for nuanced evaluation. Cost: three separate token budgets, three API contracts, and the multi-model handoff requires careful prompt normalization across model families.</div>
+        </div>
+
+        <div class="a-item">
+          <div class="a-dot" style="background:#FBB040"></div>
+          <div class="a-text"><strong>3-iteration loop cap.</strong> Prevents LLM cost runaway on pathological exceptions (ambiguous rules, missing OMS data). Cost: complex exceptions with valid rework signals may land in <code>AGENT_FAILED</code> rather than reaching <code>READY_FOR_HUMAN</code>, increasing human queue pressure.</div>
+        </div>
+
+        <div class="a-item">
+          <div class="a-dot" style="background:#22C55E"></div>
+          <div class="a-text"><strong>pgvector in PostgreSQL vs. dedicated vector DB.</strong> Keeps RAG and relational state in one store — no Pinecone/Weaviate infra, consistent transactions, simpler backup. Cost: vector search throughput degrades at tens of millions of embeddings without careful HNSW index tuning, and no ANN replication built-in.</div>
+        </div>
+
+        <div class="a-item">
+          <div class="a-dot" style="background:#EF4444"></div>
+          <div class="a-text"><strong>Binary authorization tier.</strong> Fast rule-based routing to analyst or supervisor queue — no ML model needed, fully auditable. Cost: nuanced exceptions near the SUPERVISOR_REQUIRED boundary get a binary routing decision; there is no "escalate with low confidence" intermediate state.</div>
+        </div>
+
+        <div class="a-item">
+          <div class="a-dot" style="background:#A09AB8"></div>
+          <div class="a-text"><strong>Append-only WSP at DB layer.</strong> <code>deny_mutation()</code> trigger enforces SEC Rule 17a-4 immutability even against a compromised application. Cost: no soft-delete or correction workflow — mistakes must be superseded by a new record, and the WSP table can only grow.</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Technical Insights -->
+    <div class="analysis-card">
+      <div class="analysis-header">
+        <div class="a-icon ai-t">⚡</div>
+        <div>
+          <div class="a-title">Technical Insights</div>
+          <div class="a-sub">Non-obvious implementation decisions</div>
+        </div>
+      </div>
+      <div class="analysis-body">
+
+        <div class="a-item">
+          <div class="a-dot" style="background:#2DD4BF"></div>
+          <div class="a-text"><strong>SHA-256 deduplication without distributed locking.</strong> Ingested file hashes are stored in <code>feedback_files</code> table and a local in-memory set. Re-processing the same SFTP file on container restart produces zero duplicate exceptions — idempotency is guaranteed by hash comparison, not by a distributed lock that would require another infra component.</div>
+        </div>
+
+        <div class="a-item">
+          <div class="a-dot" style="background:#7C6BFF"></div>
+          <div class="a-text"><strong>Decorator-registered classifiers keep DSE core closed.</strong> Each CAT exception class is a function tagged <code>@classifier(class_id=N)</code>. The DSE dispatches by looking up <code>CLASSIFIERS[class_id]</code>. Adding class 21 is one file, one decorator — the engine loop never changes. Inspired by Flask route registration.</div>
+        </div>
+
+        <div class="a-item">
+          <div class="a-dot" style="background:#FBB040"></div>
+          <div class="a-text"><strong>Numeric hard block before LLM evaluation.</strong> The Evaluator checks proposed price and quantity corrections against DSE-computed values in pure Python (threshold: 0.01) before any API call. An incorrect numeric suggestion is rejected at zero token cost — the LLM is only consulted for judgment calls, not arithmetic verification.</div>
+        </div>
+
+        <div class="a-item">
+          <div class="a-dot" style="background:#22C55E"></div>
+          <div class="a-text"><strong>WSP chain head in Redis enables O(1) chaining.</strong> <code>wsp:chain_head</code> key holds the SHA-256 of the last WSP record. Every append reads this key, computes the new hash, writes the record, then atomically updates the key. Full chain verification is a sequential DB scan — Redis is only the fast head pointer.</div>
+        </div>
+
+        <div class="a-item">
+          <div class="a-dot" style="background:#EF4444"></div>
+          <div class="a-text"><strong>Prompt caching reduces agent loop cost by ~60%.</strong> All Claude calls pass <code>cache_control: ephemeral</code> on system message blocks. Within the same exception's 3-iteration loop, the system prompt (rulebook context, tools spec) is served from the cache on iterations 2 and 3. Token cost scales with iterations only on the input delta.</div>
+        </div>
+
+        <div class="a-item">
+          <div class="a-dot" style="background:#A09AB8"></div>
+          <div class="a-text"><strong>RAG degrades gracefully without Voyage embeddings.</strong> If <code>VOYAGE_API_KEY</code> is absent, <code>handle_query_rulebook_rag</code> falls back to PostgreSQL <code>ILIKE</code> text search. The system is fully demonstrable without any vector embeddings — the fallback path is explicit, not a silent empty result.</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Risk Management -->
+    <div class="analysis-card">
+      <div class="analysis-header">
+        <div class="a-icon ai-r">🛡</div>
+        <div>
+          <div class="a-title">Risk Management</div>
+          <div class="a-sub">Failure modes and mitigations</div>
+        </div>
+      </div>
+      <div class="analysis-body">
+
+        <div class="a-item">
+          <div class="a-dot" style="background:#EF4444"></div>
+          <div class="a-text"><strong>Agent failure → guaranteed human fallback.</strong> <code>AGENT_FAILED</code> is a named state that routes to the supervisor queue — it is not a silent exception or a dropped message. No exception can disappear between ingestion and human review. The worst case for the AI loop is more human work, not data loss.</div>
+        </div>
+
+        <div class="a-item">
+          <div class="a-dot" style="background:#FBB040"></div>
+          <div class="a-text"><strong>SUPERVISOR_REQUIRED tier is enforced at API layer, not UI.</strong> Classes 2, 3, 4, 9, 12, 13, 19 (TIF mismatch, short sale without locate, large trader, clock drift, wrong MIC) require supervisor. The <code>/exceptions/{id}/approve</code> endpoint returns 403 if an analyst-role token is used on a SUPERVISOR_QUEUE exception — RBAC is not optional client-side gating.</div>
+        </div>
+
+        <div class="a-item">
+          <div class="a-dot" style="background:#7C6BFF"></div>
+          <div class="a-text"><strong>CCO and Examiner are structurally read-only.</strong> <code>ROLE_HIERARCHY</code> maps these roles to read-only permission sets. The <code>require_permission()</code> dependency is evaluated on every request; there is no JWT claim that can bypass it. FINRA examiners get a read-only view by design, not by policy document.</div>
+        </div>
+
+        <div class="a-item">
+          <div class="a-dot" style="background:#22C55E"></div>
+          <div class="a-text"><strong>MinIO enables forensic replay on classification bugs.</strong> Raw CAT feedback JSON events are archived before any parsing or classification. If DSE logic contains a bug (incorrect NBBO threshold, wrong field mapping), the original events can be re-ingested through a corrected DSE without re-fetching from the SFTP source.</div>
+        </div>
+
+        <div class="a-item">
+          <div class="a-dot" style="background:#2DD4BF"></div>
+          <div class="a-text"><strong>JWT expiry enforced per-request; no server-side session.</strong> 8-hour token TTL. FastAPI is stateless — every request re-validates the token signature and expiry. A deactivated user's token expires naturally within 8 hours. Immediate revocation requires a token blacklist (not in MVP — add Redis-based denylist for production).</div>
+        </div>
+
+        <div class="a-item">
+          <div class="a-dot" style="background:#A09AB8"></div>
+          <div class="a-text"><strong>Pre-seeded demo data covers all user-facing flows.</strong> 20 exceptions across all 20 classes with representative agent traces are seeded at DB init. The dashboard and exception detail views are fully navigable without <code>ANTHROPIC_API_KEY</code>. The system degrades to a read-only compliance dashboard if the LLM API is unavailable.</div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<!-- FOOTER                                                             -->
+<!-- ================================================================ -->
+<footer>
+  <span class="f-label">Stack:</span>
+  <span class="tech-tag">FastAPI 0.111</span>
+  <span class="tech-tag">PostgreSQL 16 + pgvector</span>
+  <span class="tech-tag">Redis 7 Streams</span>
+  <span class="tech-tag">claude-opus-4-5 / haiku-4-5 / sonnet-4-5</span>
+  <span class="tech-tag">React 18 + Vite</span>
+  <span class="tech-tag">TanStack Query v5</span>
+  <span class="tech-tag">Recharts</span>
+  <span class="tech-tag">MinIO</span>
+  <span class="tech-tag">Docker Compose</span>
+  <span class="tech-tag">JWT HS256</span>
+  <span class="tech-tag">SQLAlchemy 2.0 async</span>
+  <span class="tech-tag">Pydantic v2</span>
+  <span style="margin-left:auto; font-size:11px; color:var(--faint); font-family:'JetBrains Mono',monospace;">2026-04-21 · FinComply MVP v1.0</span>
+</footer>
+
+</body>
+</html>

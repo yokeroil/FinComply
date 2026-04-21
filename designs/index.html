@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinComply — Design Exploration</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0A0A0F;
+      color: #E0E0F0;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 24px;
+    }
+    h1 { font-size: 22px; font-weight: 600; margin-bottom: 8px; letter-spacing: -0.01em; }
+    p { font-size: 14px; color: #6060A0; margin-bottom: 48px; }
+    .cards { display: grid; grid-template-columns: repeat(3, 340px); gap: 20px; }
+    .card {
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      overflow: hidden;
+      text-decoration: none; color: inherit;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .card:hover { border-color: rgba(255,255,255,0.2); transform: translateY(-3px); }
+    .card-thumb {
+      height: 200px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 64px; position: relative; overflow: hidden;
+    }
+    .thumb-1 { background: #080C10; }
+    .thumb-2 { background: #07060F; }
+    .thumb-3 { background: #1A3560; }
+    .thumb-label {
+      position: absolute; bottom: 12px; right: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px; letter-spacing: 0.06em;
+      padding: 3px 8px; border-radius: 4px;
+    }
+    .card-body { padding: 20px; background: rgba(255,255,255,0.02); }
+    .card-num { font-size: 11px; color: #404060; font-family: 'JetBrains Mono', monospace; margin-bottom: 8px; }
+    .card-title { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+    .card-desc { font-size: 13px; color: #6060A0; line-height: 1.5; }
+    .card-tags { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+    .tag { font-size: 11px; padding: 3px 8px; border-radius: 4px; border: 1px solid; }
+  </style>
+</head>
+<body>
+  <h1>FinComply — Design Exploration</h1>
+  <p>Three distinct design directions. Click to open each in full.</p>
+  <div class="cards">
+
+    <a class="card" href="option-1-terminal.html" target="_blank">
+      <div class="card-thumb thumb-1">
+        💻
+        <span class="thumb-label" style="background:rgba(0,217,126,0.15);color:#00D97E;border:1px solid #00D97E30">Dark · Mono</span>
+      </div>
+      <div class="card-body">
+        <div class="card-num">OPTION 01</div>
+        <div class="card-title">Terminal</div>
+        <div class="card-desc">Bloomberg-terminal aesthetic. Monospace everywhere. Dense data, grid lines, command-line CTAs. Built for the analyst who lives in data.</div>
+        <div class="card-tags">
+          <span class="tag" style="color:#00D97E;border-color:#00D97E30">JetBrains Mono</span>
+          <span class="tag" style="color:#768390;border-color:#1C2B3A">Dark #080C10</span>
+          <span class="tag" style="color:#768390;border-color:#1C2B3A">Green accent</span>
+        </div>
+      </div>
+    </a>
+
+    <a class="card" href="option-2-signal.html" target="_blank">
+      <div class="card-thumb thumb-2">
+        ✦
+        <span class="thumb-label" style="background:rgba(124,107,255,0.15);color:#BDB8FF;border:1px solid rgba(124,107,255,0.3)">Dark · Modern</span>
+      </div>
+      <div class="card-body">
+        <div class="card-num">OPTION 02</div>
+        <div class="card-title">Signal</div>
+        <div class="card-desc">Linear/Vercel aesthetic. Glassmorphism cards, gradient orbs, violet accent. Premium enterprise SaaS feel with a live dashboard hero.</div>
+        <div class="card-tags">
+          <span class="tag" style="color:#BDB8FF;border-color:rgba(124,107,255,0.3)">Inter</span>
+          <span class="tag" style="color:#9090B0;border-color:rgba(255,255,255,0.08)">Dark #07060F</span>
+          <span class="tag" style="color:#9090B0;border-color:rgba(255,255,255,0.08)">Violet + Teal</span>
+        </div>
+      </div>
+    </a>
+
+    <a class="card" href="option-3-institutional.html" target="_blank">
+      <div class="card-thumb thumb-3">
+        🏛️
+        <span class="thumb-label" style="background:rgba(155,123,42,0.2);color:#C4972E;border:1px solid rgba(155,123,42,0.4)">Light · Serif</span>
+      </div>
+      <div class="card-body">
+        <div class="card-num">OPTION 03</div>
+        <div class="card-title">Institutional</div>
+        <div class="card-desc">Traditional financial services aesthetic. Playfair Display serif headings, navy + gold palette, formal data tables, structured regulatory language.</div>
+        <div class="card-tags">
+          <span class="tag" style="color:#C4972E;border-color:rgba(155,123,42,0.4)">Playfair Display</span>
+          <span class="tag" style="color:#8A8AA0;border-color:#C4BFB3">Light #FAFAF8</span>
+          <span class="tag" style="color:#8A8AA0;border-color:#C4BFB3">Navy + Gold</span>
+        </div>
+      </div>
+    </a>
+
+  </div>
+</body>
+</html>
