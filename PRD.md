@@ -40,9 +40,9 @@ FinComply is an internal AI regulatory-reporting agent designed for the Regulato
 
 FinComply is **not** a pre-submission validator alone. Its MVP closes the full post-submission loop: ingest FINRA feedback files → reconcile against internal blotter → classify exceptions by rule violation → plan and execute an investigation → generate a correction — all gated by a human supervisor before any correction reaches a regulatory submission channel.
 
-The system is designed for firms processing **500K–2M CAT-reportable events per day** under normal conditions and **3–8M on spike days**, with an existing CAT Error Rate of **1–3% baseline** that spikes to **4–6%** during volume events — dangerously close to the FINRA Rule 6893(c) acceptance-layer ceiling of 5%. The target is ≤1% steady-state, ≤3% on spike days, with an internal early-warning alert at 4.5%.
+The system is designed for firms processing **500K–2M CAT-reportable events per day** under normal conditions and **3–8M on spike days**, with an existing CAT Error Rate of **1–3% baseline** that spikes to **4–6%** during volume events — uncomfortably close to the CAT NMS Plan's maximum error rate referenced in FINRA Rule 6893(c) (confirm the current figure before quoting). The target is ≤1% steady-state, ≤3% on spike days, with an internal early-warning alert configured below the Plan's maximum.
 
-FinComply is deployable on-prem or in a private cloud (US data residency required). The demo reference deployment targets Oracle Cloud Infrastructure. The LLM backbone is Claude Haiku 4.5 (Executor), Opus 4.5 (Planner), and Sonnet 4.5 (Evaluator), swappable to any firm-approved LLM via an abstraction layer.
+FinComply is deployable on-prem or in a private cloud (US data residency required). The demo reference deployment targets Oracle Cloud Infrastructure. In the public reference build the LLM backbone is Claude Haiku 4.5 (Executor), Opus 4.5 (Planner), and Sonnet 4.5 (Evaluator); any firm-approved LLM is swappable in via the provider abstraction layer.
 
 ---
 
@@ -50,13 +50,13 @@ FinComply is deployable on-prem or in a private cloud (US data residency require
 
 ### 2.1 Regulatory Context
 
-FINRA Rule 6830 requires broker-dealers to report order events to the CAT Central Repository accurately and on time. Rule 6893(c) sets the **maximum error rate** for acceptance-layer rejections. Breaching this threshold triggers regulatory scrutiny and, as demonstrated by recent FINRA enforcement actions, significant monetary sanctions:
+FINRA Rule 6830 requires broker-dealers to report order events to the CAT Central Repository accurately and on time. Rule 6893(c) holds a member out of compliance if its errors exceed the maximum Error Rate set under the CAT NMS Plan; Rule 6893(d) adds firm-specific Compliance Thresholds. Breaching either triggers regulatory scrutiny and, as demonstrated by recent FINRA enforcement actions, significant monetary sanctions:
 
 | Firm | AWC Date | Sanction | Root Cause |
 |---|---|---|---|
-| Instinet | 2023 | $3.8M | Systematic TIF code misreporting; inadequate supervisory review |
-| Citadel Securities | 2024 | $7.0M | Leaves-quantity errors on canceled orders; Rule 3110 supervisory gap |
-| IMC Financial Markets | 2023 | $1.2M | TIF code mismatch at volume; manual correction bottleneck |
+| Instinet | 2023 | $3.8M | Late and inaccurate reporting across ~180 CAT error types (share quantity, handling instructions, department type, display flags, timestamps); supervisory deficiencies |
+| Citadel Securities | 2024 | $1.0M | ~42.2B inaccurate equity and option events across 33 error types; largest was "0" not reported in leaves quantity on fully canceled orders (31.2B) |
+| IMC Financial Markets | 2024 | $1.2M | ~7.5B events with time-in-force "GTX" instead of "IOC"; no WSPs for CAT reporting |
 
 These enforcement actions share a common structural failure: the **reconcile-classify-correct loop** — not initial event generation — is the bottleneck. Manual processes cannot keep pace with volume spikes, correction deadlines, and the supervisory sign-off chain required under Rule 3110.
 
@@ -69,32 +69,44 @@ These enforcement actions share a common structural failure: the **reconcile-cla
 | Daily exception volume (spike) | 3,000,000 – 8,000,000 |
 | CAT Error Rate (steady-state) | 1–3% |
 | CAT Error Rate (spike day) | 4–6% |
-| Rule 6893(c) maximum threshold | ~5% acceptance-layer |
+| CAT NMS Plan maximum error rate (Rule 6893(c)) | Confirm current figure |
 | Current correction cycle (MTTR) | 4–12 hours end-to-end |
 | Current WSP evidence generation | Manual, post-hoc |
 | Rapid Remediation compliance | Inconsistent on spike days |
+| Existing automation layer | Alteryx workflows; ~1 month dev cycle per new exception type; ~36 workflows/year throughput; maintained by a separate dev team not under RRM control; 20-year-old base workflows with coverage gaps |
 
 ### 2.3 The Bottleneck
 
-The current workflow is:
+The firm operates two parallel bottlenecks that compound on spike days:
+
+**Bottleneck 1 — Alteryx development cycle:** New or updated exception types require new Alteryx workflows. Each workflow takes approximately one month to develop, justify, and deploy through the internal dev queue. RRM is a client of the dev team, not its owner. When an exception type is not yet covered, analysts handle it manually until a workflow ships. At ~36 workflows per year, coverage inevitably lags regulatory change.
+
+**Bottleneck 2 — Per-exception human gate:** Rule 3110 mandates supervisory review before any correction reaches a regulatory submission channel. This gate is a regulatory requirement, not an inefficiency. Even fully automated classification still requires human sign-off per exception. The gate itself is correct; what is rate-limited is the time and effort each human gate action consumes.
+
+The current per-exception workflow is:
 
 ```
 FINRA feedback file arrives (T+1)
     → RRM analyst manually downloads and parses
     → Cross-references internal blotter (Databricks SQL, manual query)
-    → Identifies rule violation category (manual rule lookup)
-    → Drafts correction (manual field editing)
+    → Identifies rule violation category (manual rule lookup or Alteryx output)
+    → Drafts correction (manual field editing for uncovered types; Alteryx-assisted for covered)
     → Routes to supervisor for Rule 3110 sign-off
     → Supervisor reviews, approves or sends back
     → Analyst resubmits via CAT Reporter Portal
     → WSP evidence record drafted manually, filed
 ```
 
-On spike days, this 8–12 step manual process becomes a **serial bottleneck** that cannot parallelize across 3–8M exceptions. The firm risks breaching the 5% error-rate ceiling not because of systematic reporting failures, but because the **correction capacity is rate-limited by human throughput**.
+On spike days, both bottlenecks activate simultaneously. The Alteryx layer partially handles covered exception types but cannot scale to 3–8M exceptions without the human gate becoming the rate limiter. For exception types not yet covered by Alteryx, analysts carry the full 20–45 minute per-exception load manually. The firm risks breaching the 5% error-rate ceiling not because of systematic reporting failures, but because **correction capacity is rate-limited by both the Alteryx dev queue and per-exception human throughput**.
 
 ### 2.4 The Gap FinComply Closes
 
-FinComply automates steps 1–7, parallelizes exception triage at scale, generates WSP evidence automatically, and maintains human authorization as the final gate without making humans the throughput bottleneck.
+FinComply addresses both bottlenecks without eliminating either correctly:
+
+- **Alteryx dev cycle:** New exception types get operative playbooks in hours, not months. The system reads the FINRA rule, maps it to the correction schema, and produces an executable playbook without a separate dev engagement. Coverage keeps pace with regulatory change.
+- **Per-exception human gate:** The Rule 3110 human gate is preserved as a regulatory requirement. FinComply reduces the time and cognitive load of each gate action — from 20–45 minutes of manual lookup and drafting to a 3–5 minute structured review — by supplying the analyst with a pre-assembled investigation trace, a DSE-validated correction, and a rule citation before the human opens the exception. The human decides; FinComply does the preparation.
+
+The result: parallelized exception triage at scale, auto-generated WSP evidence, and a Rule 3110-compliant supervisory workflow that does not make humans the throughput ceiling.
 
 ---
 
@@ -117,12 +129,48 @@ FinComply automates steps 1–7, parallelizes exception triage at scale, generat
 
 | Metric | Estimate |
 |---|---|
-| Fine avoidance per avoided enforcement action | $1.2M – $7M (based on AWC precedents) |
+| Fine avoidance per avoided enforcement action | ~$1M – $3.8M (Citadel, IMC, Instinet AWC precedents), plus remediation and external counsel costs |
 | RRM FTE efficiency gain | 40–60% reduction in manual exception hours |
 | External counsel hours during FINRA exams | 30–50% reduction (automated audit trail) |
 | Year-1 build cost | $4–6M fully loaded |
 | 3-year TCO | $8–12M |
-| Payback period | <18 months (single avoided enforcement action recoups ~50–100% of Year-1 cost) |
+| Payback period | Re-derive: a single avoided fine (~$1M–$3.8M) offsets ~15–95% of the $4–6M Year-1 cost; payback rests mainly on FTE efficiency (40–60%) and remediation cost avoided |
+
+### 3.2a LLM API Cost Model
+
+Token volume is driven by exception count, not event count. At 1% error rate on 2M daily events: ~20,000 exceptions (normal day). At 1% on 8M spike events: ~80,000 exceptions.
+
+**Per-exception token estimate (Planner call to Opus):**
+
+| Component | Tokens |
+|---|---|
+| Exception object (input) | ~1,500 |
+| Playbook (input, cached) | ~2,000 |
+| Agent memory excerpt (input, cached) | ~1,000 |
+| RAG context (input) | ~3,000 |
+| Plan output (output) | ~800 |
+| **Total per Planner call** | **~8,300** |
+
+Executor (Haiku, multiple tool calls): ~15,000 tokens per exception. Evaluator (Sonnet): ~6,000 tokens per exception.
+
+**Daily API cost estimate:**
+
+| Day type | Exceptions | Planner (Opus) | Executor (Haiku) | Evaluator (Sonnet) | Total (est.) |
+|---|---|---|---|---|---|
+| Normal (2M events, 1% error) | 20,000 | ~$1,300 | ~$150 | ~$300 | **~$1,750/day** |
+| Spike (8M events, 1% error) | 80,000 | ~$5,200 | ~$600 | ~$1,200 | **~$7,000/day** |
+| Spike (8M events, 4% error) | 320,000 | ~$20,800 | ~$2,400 | ~$4,800 | **~$28,000/day** |
+
+*Estimates based on Anthropic published pricing (2026); subject to change. Does not include prompt cache discounts.*
+
+**Cost mitigation strategy (reduces estimates by 60–80%):**
+
+1. **Prompt caching:** Playbook and agent memory are static per exception class. Cache these as ephemeral prefixes. Haiku and Sonnet cache discounts apply immediately.
+2. **Haiku-first routing:** Simple playbook-eligible exceptions (TIF code mismatch, leaves-quantity error with clear DSE match) route to Haiku for all three agent roles, not just Executor. Opus reserved for SUPERVISOR_REQUIRED and novel exception types. Target: 70% of exceptions processed Haiku-only.
+3. **DSE-only path:** Exceptions where DSE classification confidence ≥ 99.9% AND correction is a single field substitution can skip the agent loop entirely. The correction is DSE-generated and routes directly to the human gate. Target: 40% of exceptions on the DSE-only path.
+4. **Batch processing off-peak:** Non-urgent exceptions (low severity, not near T+1 deadline) are queued for off-peak processing at lower API demand.
+
+**Post-mitigation estimate (normal day):** ~$350–700/day. **Spike day (1% error rate):** ~$1,400–2,800/day. These are well within 3-year TCO envelope.
 
 ### 3.3 CCO Dashboard KPIs (Rolling)
 
@@ -158,7 +206,7 @@ FinComply automates steps 1–7, parallelizes exception triage at scale, generat
 3. Adds analyst notes, routes to supervisor queue
 4. Monitors for supervisor disposition
 
-**Pain points addressed:** Eliminates manual FINRA feedback file parsing, manual blotter cross-reference, and manual rule lookup. Reduces per-exception handling time from ~20–45 minutes to ~3–5 minutes review.
+**Pain points addressed:** Eliminates manual FINRA feedback file parsing, manual blotter cross-reference, and manual rule lookup for exception types not yet covered by Alteryx workflows. For covered types, reduces per-exception handling time from ~20–45 minutes to ~3–5 minutes by delivering a pre-assembled investigation trace and DSE-validated correction to the analyst before they open the exception. Preserves the Rule 3110 human gate — the analyst still decides, but decides faster and with structured evidence.
 
 ---
 
@@ -168,7 +216,7 @@ FinComply automates steps 1–7, parallelizes exception triage at scale, generat
 
 **Primary workflow — Exception Sign-Off:**
 1. Logs into Supervisor Queue (filtered to supervisor-required exceptions)
-2. Reviews exception: rule citation, agent investigation trace, proposed correction, evaluator confidence score, DSE recomputed values
+2. Reviews exception: rule citation, agent investigation trace, proposed correction, evaluator verdict (GREEN / YELLOW / RED + reason), DSE recomputed values
 3. Approves, rejects, or overrides correction
 4. System generates immutable Rule 3110 WSP evidence record: reviewer ID, timestamp, sample definition, disposition, rule cited, agent trace hash
 5. Approved correction routes to submission channel; rejected loops back to analyst
@@ -696,7 +744,7 @@ Consolidated long-term memory. Updated daily by a memory consolidation job that 
 
 | Source | Content | Update Frequency |
 |---|---|---|
-| FINRA.org | Rules 6830, 6893, 6870, 4590, 6380A, 6380B, 6622, 7440, 7450, 3110, 5310, 5270, 5320, 6140, 6470 | Scheduled crawl: weekly |
+| FINRA.org | Rules 6810–6895 (CAT Compliance Rule, incl. 6820, 6830, 6840, 6893), 6380A, 6380B, 6622, 3110, 5310, 5270, 5320, 6140, 6470; retired OATS rules (7440, 7450) and Rule 4590 tagged historical only | Scheduled crawl: weekly |
 | SEC.gov | Rules 611, 612, 613, 15c3-5 | Scheduled crawl: weekly |
 | CAT NMS Plan | CAT Technical Specifications, Reporter Portal documentation | Scheduled crawl: monthly |
 | FINRA Notices | Regulatory notices (e.g., Notice 17-09 on clock synchronization) | Scheduled crawl: weekly |
@@ -750,7 +798,7 @@ Each corpus version is timestamped and immutable. Agents always cite the corpus 
 - Nightly batch job: compares all event timestamps from the prior trading day against NIST reference
 - Filters out network latency noise using statistical smoothing (configurable: p95 or p99 baseline)
 - Computes true clock drift at device level
-- Threshold: flag drift > 50ms per FINRA Rule 4590 / Notice 17-09
+- Threshold: flag drift > 50ms per FINRA Rule 6820
 - Produces: device-level clock drift report, WSP evidence record per device if threshold exceeded
 
 #### 7.6.2 NIST Integration
@@ -1079,7 +1127,7 @@ Each exception classifier specifies: rule citation, DSE detection logic, authori
 
 ### Exception 4 — Clock Synchronization Drift > 50ms from NIST
 
-**Rule:** FINRA Rule 4590; FINRA Notice 17-09  
+**Rule:** FINRA Rule 6820  
 **Authorization tier:** SUPERVISOR REQUIRED  
 **Severity:** HIGH  
 
@@ -1093,7 +1141,7 @@ Each exception classifier specifies: rule citation, DSE detection logic, authori
 2. Retrieve device clock-sync audit record
 3. Identify affected device(s) and event population
 4. Cross-reference with NTP/PTP infrastructure logs (if available from firm)
-5. Cite Rule 4590 and Notice 17-09 50ms threshold
+5. Cite Rule 6820 50ms threshold
 
 **Correction Template:** Resubmit events with corrected timestamps per NIST reference; document device remediation action
 
@@ -1467,6 +1515,36 @@ Each exception classifier specifies: rule citation, DSE detection logic, authori
 **Filters:** Exception class, severity, authorization tier, state, venue, date range, trading session  
 **Quick actions:** Assign, escalate, open detail view
 
+**Keyboard shortcuts (required — analysts triage high volumes under time pressure):**
+
+| Key | Action |
+|---|---|
+| `j` / `k` | Move down / up in queue |
+| `a` | Approve (playbook-eligible only) |
+| `r` | Reject |
+| `e` | Escalate to supervisor |
+| `Enter` | Open exception detail |
+| `Escape` | Return to queue |
+| `/` | Focus search/filter |
+| `b` | Bulk-select toggle |
+
+**Bulk approval workflow (required for spike-day volumes):**
+
+At 1% error rate on 2M events, analysts face up to 20,000 exceptions per day. Single-click-per-exception is not a viable workflow. The queue must support:
+
+1. **Bulk select:** Checkbox column; "Select all playbook-eligible" shortcut selects all `ANALYST_QUEUE` exceptions not yet reviewed.
+2. **Bulk review summary:** Before bulk approve, show a grouped summary: exception class → count → top DSE-computed correction per class. Analyst confirms each class group, not each individual exception.
+3. **Bulk approve:** Approve all selected. WSP evidence generated per-exception automatically. Audit log records bulk action with analyst ID, timestamp, and exception count.
+4. **Partial bulk:** Analyst can exclude specific exceptions from a bulk action (e.g., flag outliers for individual review).
+
+**Empty states (all must be designed, not blank screens):**
+
+| State | What the user sees |
+|---|---|
+| No exceptions in queue | "All caught up. No exceptions pending review." + last-processed timestamp + link to error rate dashboard |
+| AGENT_FAILED exceptions | Warning banner: "N exceptions require manual triage — agent could not produce a correction. Review each directly." + filtered view of failed exceptions with DSE raw output |
+| First login (no data yet) | Onboarding card: "Waiting for first FINRA feedback file. Expected: [next scheduled SFTP pull time]." + link to system status |
+
 ---
 
 ### 9.2 Exception Detail View
@@ -1475,8 +1553,8 @@ Each exception classifier specifies: rule citation, DSE detection logic, authori
 - Collapsible sections: DSE exception object → Planner plan → Executor tool calls (each call + result) → Evaluator assessment
 - Rule text cited (expandable, from RAG corpus with corpus version)
 - AWC enforcement precedents cited (expandable)
-- Evaluator confidence score (gauge visualization)
-- "Agent Unable to Resolve" flag (if max loops exhausted)
+- **Evaluator verdict badge:** GREEN (all checks passed), YELLOW (passed with flagged ambiguity — reason shown inline), RED (blocked — specific blocking reason, e.g. "DSE numeric mismatch on field leaveQty")
+- "Agent Unable to Resolve" flag (if max loops exhausted) — routes to manual triage with raw DSE output visible
 
 **Proposed Correction Panel:**
 - Side-by-side view: submitted value vs. proposed corrected value
@@ -1847,7 +1925,7 @@ Each exception classifier specifies: rule citation, DSE detection logic, authori
 |---|---|
 | SEC Rule 17a-4 (7-year retention) | Append-only immutable store; hash chain integrity checks |
 | FINRA Rule 3110 (supervision) | Auto-generated WSP evidence for every human gate decision |
-| FINRA Rule 4590 (clock sync) | NIST API integration; hybrid real-time + T+1 batch |
+| FINRA Rule 6820 (clock sync) | NIST API integration; hybrid real-time + T+1 batch |
 | Data minimization | FinComply does not store PII beyond what is necessary for exception resolution |
 | Audit log tamper detection | Cryptographic hash chain on WSP evidence; alerts on chain break |
 
@@ -1954,7 +2032,7 @@ FinComply is packaged as a set of Docker containers, orchestrated via Kubernetes
 
 | Benefit | Low | High |
 |---|---|---|
-| Fine avoidance (per avoided FINRA enforcement action) | $1.2M | $7.0M |
+| Fine avoidance (per avoided FINRA enforcement action) | $1.0M | $3.8M |
 | RRM FTE efficiency (40–60% reduction in manual exception hours) | $800K/yr | $2.0M/yr |
 | External counsel reduction during FINRA exams | $200K/yr | $600K/yr |
 | Rapid Remediation compliance improvement (reduced late-filing exposure) | $300K/yr | $1.0M/yr |
@@ -2060,7 +2138,7 @@ The governance committee has **three voting members** (Compliance Technology, Ma
 | FINRA Rule 6830 | CAT reporting — order events | MVP: all 20 exception classes |
 | FINRA Rule 6893(c) | CAT maximum error rate | MVP: error rate calculator + alerting |
 | FINRA Rule 6870 | CAT data correction and resubmission | MVP: resubmission channel |
-| FINRA Rule 4590 | Clock synchronization requirements | MVP: NIST hybrid clock sync |
+| FINRA Rule 6820 | Clock synchronization requirements | MVP: NIST hybrid clock sync |
 | FINRA Rule 6380A | Nasdaq/ADF trade reporting | MVP: exception #18 |
 | FINRA Rule 6380B | ORF trade reporting | MVP: exception #17 |
 | FINRA Rule 6622 | OTC equity trade reporting | MVP: exception #17 |
@@ -2110,8 +2188,8 @@ Reg SHO requires broker-dealers to maintain daily locate logs and manage close-o
 | Matter | Rule Violated | Key Finding | Sanction |
 |---|---|---|---|
 | Instinet LLC (2023) | FINRA Rule 6830 | Systematic TIF code misreporting (GTX vs IOC); Rule 3110 supervisory gap; manual correction process unable to keep pace with volume | $3.8M |
-| Citadel Securities (2024) | FINRA Rule 6830 | Leaves-quantity ≠ 0 on fully canceled orders; exception 3 pattern; inadequate post-submission reconciliation | $7.0M |
-| IMC Financial Markets (2023) | FINRA Rule 6830 | TIF code mismatch at volume; manual bottleneck in correction workflow; repeated error-rate threshold breaches | $1.2M |
+| Citadel Securities (2024) | FINRA Rule 6830 | Leaves-quantity ≠ 0 on fully canceled orders (31.2B events); 33 total error types; inadequate post-submission reconciliation | $1.0M |
+| IMC Financial Markets (2024) | FINRA Rule 6830 | TIF code "GTX" vs. "IOC" at volume (~7.5B events); no WSPs for CAT reporting | $1.2M |
 
 *Note: AWC citations are from public FINRA records. FinComply's Rulebook RAG corpus indexes these decisions as precedent for enforcement risk context. The corpus is updated weekly from FINRA public enforcement records.*
 

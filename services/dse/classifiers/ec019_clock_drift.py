@@ -14,7 +14,7 @@ def classify_clock_drift(event: dict, ctx: ClassificationContext) -> ClassifierR
         return ClassifierResult(
             exception_class_id=19,
             class_name="Clock Drift Detected",
-            rule_citation="FINRA Rule 4590",
+            rule_citation="FINRA Rule 6820",
             field="timestamp_drift",
             expected=f"< {DRIFT_THRESHOLD_MS}ms",
             actual=f"{drift_ms:.1f}ms",

@@ -204,7 +204,7 @@ export default function Landing() {
         <div className="mt-16 text-center">
           <div className="text-xs text-signal-faint mb-4 uppercase tracking-widest">Regulatory Coverage</div>
           <div className="flex flex-wrap justify-center gap-2">
-            {['FINRA Rule 6830', 'FINRA Rule 4590', 'FINRA Rule 6622', 'FINRA Rule 6470',
+            {['FINRA Rule 6830', 'FINRA Rule 6820', 'FINRA Rule 6622', 'FINRA Rule 6470',
               'SEC Rule 611', 'SEC Rule 13h-1', 'Reg SHO Rule 203(b)', 'CAT NMS Plan'].map(r => (
               <span key={r} className="text-xs px-3 py-1.5 rounded-full font-medium"
                 style={{ background: 'rgba(124,107,255,0.10)', color: '#BDB8FF', border: '1px solid rgba(124,107,255,0.25)' }}>
